@@ -1,28 +1,29 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AIcon } from "../icons";
 import { CountUp } from "../ui";
+import ReelsCarousel from "../ReelsCarousel";
 
 const REEL = [
-  { tag: "Shiksha", img: "images/shiksha.webp", icon: "book" },
-  { tag: "Paryavaran", img: "images/paryavaran.webp", icon: "leaf" },
-  { tag: "Swachhata", img: "images/swachhata.webp", icon: "broom" },
-  { tag: "Mental Health", img: "images/swasthya.webp", icon: "heart" },
-  { tag: "Our Volunteers", img: "images/volunteers.webp", icon: "users" },
+  { tag: "Shiksha", img: "images/group-banner.webp", icon: "book" },
+  { tag: "Paryavaran", img: "images/gallery/photo-06.webp", icon: "leaf" },
+  { tag: "Swachhata", img: "images/real-kund.webp", icon: "broom" },
+  { tag: "Street Drive", img: "images/gallery/photo-28.webp", icon: "broom" },
+  { tag: "Our Volunteers", img: "images/real-group.webp", icon: "users" },
   { tag: "Rally", img: "images/real-rally.webp", icon: "users" },
 ];
 
 const REVIEWS = [
   { name: "Riya Patidar", role: "Student", img: "", quote: "Eklavya Batch ne meri padhai ko ek nayi direction di. Ab mujhe apne goals par confidence hai.", back: ["Eklavya Batch", "+32% in Academics", "Became More Confident"] },
-  { name: "Rahul Geete", role: "Volunteer", img: "images/rahul.webp", quote: "Swachhata drives mein hissa lekar mujhe samajh aaya ki chhote efforts bhi badlaav la sakte hain.", back: ["Swachhata Drives", "Weekly Kund Cleanups", "Inspired Many Peers"] },
+  { name: "Rahul Geete", role: "Volunteer", img: "images/founder-rahul.webp", quote: "Swachhata drives mein hissa lekar mujhe samajh aaya ki chhote efforts bhi badlaav la sakte hain.", back: ["Swachhata Drives", "Weekly Kund Cleanups", "Inspired Many Peers"] },
   { name: "Aman Verma", role: "Student", img: "", quote: "Isse mere padhne aur sochne ka tareeka badal gaya. Discipline aur khud par vishwas dono mile.", back: ["Eklavya Batch", "Better Study Habits", "Self-Belief Grew"] },
-  { name: "Jayram Malakar", role: "Volunteer", img: "images/jay.webp", quote: "Jab students ke chehre par confidence dikhta hai, tab lagta hai ki hamari mehnat safal hui.", back: ["Community Action", "Students Mentored", "Real Change"] },
+  { name: "Jayram Malakar", role: "Volunteer", badge: "Co-Founder", img: "images/founder-jayram.webp", quote: "Jab students ke chehre par confidence dikhta hai, tab lagta hai ki hamari mehnat safal hui.", back: ["Community Action", "Students Mentored", "Real Change"] },
 ];
 
 const MORE = [
-  { tag: "Shiksha", ic: "book", c: "#2B459E", title: "A New Beginning with Education", img: "images/shiksha.webp" },
+  { tag: "Shiksha", ic: "book", c: "#2B459E", title: "A New Beginning with Education", img: "images/group-banner.webp" },
   { tag: "Paryavaran", ic: "leaf", c: "#3A7D44", title: "Turning a Vacant Space into a Green Corner", img: "images/real-plant.webp" },
   { tag: "Swachhata", ic: "broom", c: "#D8501F", title: "Cleanliness That Brought Change", img: "images/real-kund.webp" },
-  { tag: "Mental Health", ic: "brain", c: "#1F2A44", title: "Learning to Handle Stress", img: "images/swasthya.webp" },
+  { tag: "Mental Health", ic: "brain", c: "#1F2A44", title: "Learning to Handle Stress", img: "images/init-rally-photo.webp" },
 ];
 
 const STEPS = [["Idea Started", "target", "#2B459E"], ["Students Joined", "users", "#1A7F78"], ["Community Participated", "leaf", "#3A7D44"], ["Real Change", "heart", "#C0392B"], ["Stories Continue…", "target", "#EE9B13"]];
@@ -101,7 +102,7 @@ function FlipCard({ r }: { r: (typeof REVIEWS)[number] }) {
         <article className="flip-face flip-front overflow-hidden rounded-[22px] bg-white p-5 shadow-[0_14px_30px_-18px_rgba(31,42,68,.5)] ring-1 ring-slate-200/70">
           <div className="flex items-center gap-3">
             {r.img ? <img src={r.img} alt="" className="h-14 w-14 rounded-full object-cover object-top ring-2 ring-sky-100" /> : <span className="grid h-14 w-14 place-items-center rounded-full bg-[#2B459E] font-display text-lg font-extrabold text-white">{r.name.split(" ").map((w) => w[0]).join("")}</span>}
-            <div><b className="block font-display text-lg text-[#1F2A44]">{r.name}</b><span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-[#2B459E]"><AIcon n={r.role === "Student" ? "cap" : "users"} s={12} />{r.role}</span></div>
+            <div><b className="block font-display text-lg text-[#1F2A44]">{r.name}</b><span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-[#2B459E]"><AIcon n={r.role === "Student" ? "cap" : "users"} s={12} />{r.badge ?? r.role}</span></div>
             <span className="ml-auto font-display text-5xl leading-none text-[#2B459E]/35">”</span>
           </div>
           <div className="mt-3 text-[#F4B93E]" aria-label="5 stars">★★★★★</div>
@@ -110,7 +111,7 @@ function FlipCard({ r }: { r: (typeof REVIEWS)[number] }) {
           <span className="absolute bottom-3 right-3 grid h-9 w-9 place-items-center rounded-full bg-white text-[#EE9B13] shadow ring-1 ring-orange-200"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4" /></svg></span>
         </article>
         <article className="flip-face flip-back rounded-[22px] bg-[#2B459E] p-5 text-white shadow-[0_14px_30px_-14px_rgba(31,42,68,.8)]">
-          <b className="font-display text-sm text-orange-300">{r.name} · {r.role}</b>
+          <b className="font-display text-sm text-orange-300">{r.name} · {r.badge ?? r.role}</b>
           <ul className="mt-4 space-y-3">
             {r.back.map((b, i) => <li key={b} className="flex items-center gap-3 rounded-xl bg-white/10 px-3 py-3 text-sm font-bold"><span className="text-orange-300"><AIcon n={["book", "chart", "target"][i]} s={22} /></span>{b}</li>)}
           </ul>
@@ -145,8 +146,8 @@ export default function SuccessStories({ go }: { go: (p: "contact") => void }) {
           <svg viewBox="0 0 30 36" className="absolute -right-2 top-4 h-14 w-12 rotate-12" aria-hidden><path d="M2 34C0 16 10 4 28 2c2 18-8 32-26 32z" fill="#3A7D44" /></svg>
           <svg viewBox="0 0 30 36" className="absolute left-[-2%] bottom-6 h-10 w-8 -rotate-45" aria-hidden><path d="M2 34C0 16 10 4 28 2c2 18-8 32-26 32z" fill="#3A7D44" /></svg>
           <svg width="0" height="0" className="absolute" aria-hidden><defs><clipPath id="ss-blob" clipPathUnits="objectBoundingBox"><path d="M0.1,0.3 C0.16,0.07 0.5,0.01 0.72,0.04 C0.92,0.08 1,0.3 0.96,0.52 C0.92,0.78 0.72,0.97 0.46,0.98 C0.22,1 0.04,0.86 0.02,0.62 C0,0.48 0.04,0.4 0.1,0.3 Z" /></clipPath></defs></svg>
-          <div data-depth="12" className="absolute inset-y-0 left-0 w-[66%]"><div className="absolute inset-0 bg-white" style={{ clipPath: "url(#ss-blob)", transform: "scale(1.025)" }} /><img src="images/volunteers.webp" alt="Volunteers and students together" className="absolute inset-0 h-full w-full object-cover" style={{ clipPath: "url(#ss-blob)" }} /></div>
-          {[["images/swasthya.webp", "right-0 top-0 -rotate-3"], ["images/real-plant.webp", "right-2 top-[34%] rotate-2"], ["images/swachhata.webp", "right-8 bottom-0 -rotate-2"]].map(([s, c]) => (
+          <div data-depth="12" className="absolute inset-y-0 left-0 w-[66%]"><div className="absolute inset-0 bg-white" style={{ clipPath: "url(#ss-blob)", transform: "scale(1.025)" }} /><img src="images/real-group.webp" alt="Volunteers and students together" className="absolute inset-0 h-full w-full object-cover" style={{ clipPath: "url(#ss-blob)" }} /></div>
+          {[["images/gallery/photo-19.webp", "right-0 top-0 -rotate-3"], ["images/real-plant.webp", "right-2 top-[34%] rotate-2"], ["images/real-kund.webp", "right-8 bottom-0 -rotate-2"]].map(([s, c]) => (
             <img key={s} data-depth={String(14 + (s.length % 3) * 8)} src={s} alt="" className={`absolute h-[30%] w-[38%] rounded-xl border-4 border-white object-cover shadow-xl ${c}`} />
           ))}
         </div>
@@ -161,11 +162,12 @@ export default function SuccessStories({ go }: { go: (p: "contact") => void }) {
       </section>
 
       <FilmReel />
+      <ReelsCarousel page="success" />
 
       {/* Featured story */}
       <section id="featured-story" className="mx-auto mt-12 grid max-w-[1320px] items-center gap-8 px-5 sm:px-8 lg:grid-cols-[1fr_1.1fr_.9fr]">
         <a href="https://www.youtube.com/@empiricalinstituteabhiyan" target="_blank" rel="noreferrer" className="group relative block h-[260px] overflow-hidden rounded-[26px] border-4 border-white shadow-xl ring-2 ring-[#EE9B13]/70">
-          <img src="images/shiksha.webp" alt="Eklavya Batch classroom" className="h-full w-full object-cover" />
+          <img src="images/group-banner.webp" alt="Shiksha Abhiyan team" className="h-full w-full object-cover" />
           <span className="absolute inset-0 grid place-items-center"><span className="grid h-16 w-16 place-items-center rounded-full bg-[#1F2A44]/85 text-2xl text-white ring-4 ring-white/80 transition group-hover:scale-110">▶</span></span>
         </a>
         <div>

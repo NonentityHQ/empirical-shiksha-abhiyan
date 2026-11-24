@@ -3,12 +3,13 @@ import {createClient} from '@sanity/client'
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID
 const dataset = process.env.SANITY_STUDIO_DATASET || 'production'
 const token = process.env.SANITY_API_TOKEN
+const apiVersion = process.env.SANITY_STUDIO_API_VERSION || '2026-07-01'
 
 if (!projectId || projectId === 'YOUR_PROJECT_ID' || !token) {
   throw new Error('Set SANITY_STUDIO_PROJECT_ID and SANITY_API_TOKEN in sanity-studio/.env before seeding.')
 }
 
-const client = createClient({projectId, dataset, apiVersion: '2026-07-01', useCdn: false, token})
+const client = createClient({projectId, dataset, apiVersion, useCdn: false, token})
 
 const pages = [
   ['home', 'Home Page'], ['about', 'About Us'], ['initiatives', 'Our Initiatives'],

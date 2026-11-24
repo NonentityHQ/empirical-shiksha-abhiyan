@@ -1004,3 +1004,25 @@ html[lang="hi"] .j-stats b, html[lang="mr"] .j-stats b { line-height: 1.3; }
 html[lang="hi"] .j-stats span, html[lang="mr"] .j-stats span { line-height: 1.4; }
 
 .emp-footer-underline { display: none !important; }
+
+
+/* Mental-health hero photo is 4:3: keep its full frame visible instead of stretching it into a wide crop. */
+@media (min-width: 1024px) {
+  .hero-x-mental .hero-vis {
+    left: auto !important;
+    right: 4% !important;
+    width: 42% !important;
+    top: 50% !important;
+    bottom: auto !important;
+    height: auto !important;
+    aspect-ratio: 4 / 3 !important;
+    transform: translateY(-50%) !important;
+  }
+}
+@media (max-width: 1023px) {
+  .hero-x-mental .hero-vis {
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+}

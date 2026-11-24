@@ -14,3 +14,23 @@ Recommended implementation order:
 5. Replace `stars-data.ts` with volunteer and hour-ledger queries.
 6. Add Visual Editing overlays and validate in Presentation.
 7. Only then hand the dashboard to the client.
+
+
+## Environment variables
+
+### Public website (project root `.env`)
+- `VITE_SANITY_PROJECT_ID` — Sanity project ID (public identifier).
+- `VITE_SANITY_DATASET` — dataset name, normally `production`.
+- `VITE_SANITY_API_VERSION` — Sanity API date version; defaults to `2026-07-01`.
+- `GOOGLE_TRANSLATE_API_KEY` — server-side key used by `api/translate.ts`. Keep it unprefixed; never expose it to browser code.
+
+### Sanity Studio (`sanity-studio/.env`)
+- `SANITY_STUDIO_PROJECT_ID` — same Sanity project ID.
+- `SANITY_STUDIO_DATASET` — dataset used by Studio and migration scripts.
+- `SANITY_STUDIO_API_VERSION` — API date version used by seed/image-upload scripts; defaults to `2026-07-01`.
+- `SANITY_STUDIO_PREVIEW_URL` — website origin shown in Presentation Tool.
+- `SANITY_API_TOKEN` — private Editor token for local migration scripts only. Do not put it in the root website `.env`, any `VITE_*` variable, or client-side code.
+
+Copy each `.env.example` to `.env` in its respective folder. Add the root variables to the frontend host's build environment, and add `GOOGLE_TRANSLATE_API_KEY` to the server-function host's runtime environment. Add Studio variables only to the local Studio environment or the Studio host where needed.
+
+**Important:** Sanity page text, images, social links, phone number, impact metrics, volunteer profiles and other editable website content are CMS content, not environment variables. They should live in Sanity documents. The current README notes that most React pages are still hard-coded and are not yet fully connected to Sanity; adding environment variables alone does not make those page contents editable in the CMS.

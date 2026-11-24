@@ -59,8 +59,8 @@ export default function About({ go }: { go: (p: Page) => void }) {
           <h2 className="pe-q display"><Words text="Why should someone limit their knowledge and skills to their own career?" /></h2>
           <figure className="pe-fig pe-r" data-slide="l"><Img src={IMG.rahul} alt="Rahul Geete, Founder" />
             <figcaption className="pe-cap pe-cap-r"><div><b className="display" >Rahul Geete</b><span>Founder</span><i /></div></figcaption></figure>
-          <figure className="pe-fig pe-j" data-slide="r"><Img src={IMG.jayram} alt="Jayram Malakar, Founder and Institute Director" />
-            <figcaption className="pe-cap pe-cap-j"><div><b className="display">Jayram Malakar</b><span>Founder &amp; Institute Director</span><i /></div></figcaption></figure>
+          <figure className="pe-fig pe-j" data-slide="r"><Img src={IMG.jayram} alt="Jayram Malakar, Co-Founder" />
+            <figcaption className="pe-cap pe-cap-j"><div><b className="display">Jayram Malakar</b><span>Co-Founder</span><i /></div></figcaption></figure>
           <p className="pe-tag display"><Words text="Two different paths. One shared question." /></p>
         </div>
       </section>
@@ -68,8 +68,8 @@ export default function About({ go }: { go: (p: Page) => void }) {
       {/* ───── 03 · RAHUL GEETE (photo left) ───── */}
       <Founder f={RAHUL_F} go={go} h="700vh">
         <div className="ph-reveal">
-          <Img className="ph ph-a" src={IMG.classroom} />
-          <Img className="ph ph-b" src={IMG.community} />
+          <Img className="ph ph-a" src={IMG.classroom} style={{ objectPosition: "center 44%" }} />
+          <Img className="ph ph-b" src={IMG.community} style={{ objectPosition: "center 48%" }} />
           <div className="ph-shade" aria-hidden />
           <div className="ph-copy">
             <p className="ph-l1 display"><Words text="On one side was deep engineering knowledge, technical expertise and teaching experience. On the other were students in Khandwa who needed guidance and academic support." /></p>
@@ -114,8 +114,8 @@ export default function About({ go }: { go: (p: Page) => void }) {
             <span className="tline" data-line aria-hidden />
             <p className="big display" data-words><Words text="Every meaningful change begins with a small step." /></p>
             <div className="begin-photos">
-              <figure className="bp bp-a"><Img src={IMG.begin} data-speed="6" /></figure>
-              <figure className="bp bp-b"><Img src={IMG.beginGroup} data-speed="10" /></figure>
+              <figure className="bp bp-a"><Img src={IMG.begin} data-speed="3" style={{ objectPosition: "center 28%" }} /></figure>
+              <figure className="bp bp-b"><Img src={IMG.beginGroup} data-speed="3" style={{ objectPosition: "center 48%" }} /></figure>
             </div>
             <div className="tl-item" data-k><i /><b className="display">2021</b><span>After the lockdown</span></div>
             <p className="mid display" data-words><Words text="After the 2021 lockdown, a small educational initiative began with a few students in Khandwa. This became the foundation of the Eklavya Batch." /></p>
@@ -134,8 +134,8 @@ export default function About({ go }: { go: (p: Page) => void }) {
             <p className="mid display" data-words><Words text="The work moved beyond the classroom. Students and volunteers came together to clean Rameshwar Kund — and kept coming back." /></p>
           </div>
           <div className="move-photos">
-            <figure className="mp mp-a"><Img src={IMG.kund} data-speed="7" /></figure>
-            <figure className="mp mp-b"><Img src={IMG.kund2} data-speed="14" /></figure>
+            <figure className="mp mp-a"><Img src={IMG.kund} data-speed="3" style={{ objectPosition: "center 42%" }} /></figure>
+            <figure className="mp mp-b"><Img src={IMG.kund2} data-speed="3" style={{ objectPosition: "center 48%" }} /></figure>
           </div>
         </div>
       </section>
@@ -162,7 +162,7 @@ export default function About({ go }: { go: (p: Page) => void }) {
 
       {/* ───── 08 · WHERE WE STAND TODAY ───── */}
       <section data-scene="today" data-tone="paper" className="scene flow s-today" aria-label="Chapter 8: Where We Are Today">
-        <div className="today-col today-l" aria-hidden><figure><Img src={IMG.todayB} data-speed="10" /></figure><figure><Img src={IMG.todayC} data-speed="16" /></figure></div>
+        <div className="today-col today-l" aria-hidden><figure><Img src={IMG.todayB} data-speed="3" style={{ objectPosition: "center 24%" }} /></figure><figure><Img src={IMG.todayC} data-speed="3" style={{ objectPosition: "center 22%" }} /></figure></div>
         <div className="today-copy">
           <p className="chap">Chapter 8 / 8</p>
           <h2 className="display today-h" data-words><Words text="This is how far the journey has brought us today." /></h2>

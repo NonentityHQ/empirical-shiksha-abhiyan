@@ -4,6 +4,7 @@ import type { Page } from "../shared";
 import { CountUp } from "../ui";
 import { Bi } from "../lang";
 import { MILESTONES, STARS, hoursOf, pctOf, ranked, type Cat, type Star } from "../stars-data";
+import { useStars } from "../cms";
 
 const TEAL = "#1A7F78";
 const DEEP = "#17605C";
@@ -108,18 +109,21 @@ export function NominateBanner({ go, title = "Changemaker", text = "Know a stude
 const CATS: [string, string][] = [["All Stars", "grid"], ["Environment", "leaf"], ["Education", "cap"], ["Mental Health", "heart"], ["Community", "users"]];
 
 export default function Stars({ go, openStar }: { go: (p: Page) => void; openStar: (slug: string) => void }) {
-  const list = useMemo(() => ranked(), []);
+  // Live CMS volunteers + hours ledger. Falls back to static STARS when CMS empty / offline.
+  const { stars: cmsStars, fromCms } = useStars();
+  const source = fromCms && cmsStars.length ? cmsStars : STARS;
+  const list = useMemo(() => ranked(source), [source]);
   const top = list[0];
   const [cat, setCat] = useState("All Stars");
   const [q, setQ] = useState("");
   const wrap = "mx-auto max-w-[1180px] px-4 sm:px-7";
-  const count = (c: string) => (c === "All Stars" ? STARS.length : STARS.filter((s) => s.cat === (c as Cat)).length);
+  const count = (c: string) => (c === "All Stars" ? source.length : source.filter((s) => s.cat === (c as Cat)).length);
   const visible = list.filter((s) => (cat === "All Stars" || s.cat === cat) && (!q.trim() || (s.name + " " + s.role).toLowerCase().includes(q.trim().toLowerCase())));
-  const cards = cat === "All Stars" && !q.trim() ? visible.filter((s) => s.slug !== top.slug) : visible;
+  const cards = cat === "All Stars" && !q.trim() && top ? visible.filter((s) => s.slug !== top.slug) : visible;
   const total = list.reduce((a, s) => a + hoursOf(s), 0);
-  const avgTarget = Math.round(list.reduce((a, s) => a + s.target, 0) / list.length);
-  const avgPct = Math.round(list.reduce((a, s) => a + pctOf(s), 0) / list.length);
-  const avgStreak = (list.reduce((a, s) => a + s.streak, 0) / list.length).toFixed(1);
+  const avgTarget = list.length ? Math.round(list.reduce((a, s) => a + s.target, 0) / list.length) : 0;
+  const avgPct = list.length ? Math.round(list.reduce((a, s) => a + pctOf(s), 0) / list.length) : 0;
+  const avgStreak = list.length ? (list.reduce((a, s) => a + s.streak, 0) / list.length).toFixed(1) : "0";
   const stats: [string, string, string, string][] = [
     [String(list.length), "Active Stars", "users", "#3A7D44"],
     [total.toLocaleString("en-IN") + " hrs", "Total Contribution", "sprout", "#3A7D44"],
@@ -144,10 +148,10 @@ export default function Stars({ go, openStar }: { go: (p: Page) => void; openSta
             </div>
           </div>
           <div className="relative mx-auto h-[330px] w-full max-w-[620px] sm:h-[400px]">
-            <img src="images/about-khandwa-bg.webp" alt="Khandwa riverside at sunrise" data-depth="16" className="float-slow absolute left-0 top-[6%] h-[41%] w-[31%] -rotate-[6deg] rounded-2xl border-[5px] border-white object-cover shadow-xl" />
+            <img src="images/real-kund-2.webp" alt="Volunteers cleaning at the kund" data-depth="16" className="float-slow absolute left-0 top-[6%] h-[41%] w-[31%] -rotate-[6deg] rounded-2xl border-[5px] border-white object-cover shadow-xl" />
             <img src="images/real-group.webp" alt="Volunteers with the Empirical Shiksha Abhiyan banner" data-depth="28" className="absolute left-[34%] top-0 h-[43%] w-[32%] rotate-[2deg] rounded-2xl border-[5px] border-white object-cover shadow-xl" />
-            <img src="images/swachhata.webp" alt="Kund cleanup" data-depth="20" className="float-med absolute right-0 top-[6%] h-[41%] w-[31%] rotate-[6deg] rounded-2xl border-[5px] border-white object-cover shadow-xl" />
-            <img src="images/volunteers.webp" alt="Our volunteers" data-depth="10" className="absolute bottom-0 left-[3%] h-[48%] w-[94%] rounded-[26px] border-[5px] border-white object-cover object-[center_30%] shadow-2xl" />
+            <img src="images/real-kund.webp" alt="Kund cleanup" data-depth="20" className="float-med absolute right-0 top-[6%] h-[41%] w-[31%] rotate-[6deg] rounded-2xl border-[5px] border-white object-cover shadow-xl" />
+            <img src="images/gallery/photo-01.webp" alt="Our volunteers" data-depth="10" className="absolute bottom-0 left-[3%] h-[48%] w-[94%] rounded-[26px] border-[5px] border-white object-cover object-[center_30%] shadow-2xl" />
           </div>
         </div>
         <div className={`${wrap} relative z-10 -mt-20`}>
@@ -164,11 +168,11 @@ export default function Stars({ go, openStar }: { go: (p: Page) => void; openSta
 
       {/* ===== Featured + leaderboard ===== */}
       <section className={`${wrap} mt-10 grid items-stretch gap-6 lg:grid-cols-[1.35fr_1fr]`}>
-        <article onClick={() => openStar(top.slug)} className="card-print group relative grid cursor-pointer overflow-hidden sm:grid-cols-[250px_1fr]" role="link" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && openStar(top.slug)} aria-label={`Open ${top.name}'s profile`}>
+        <article onClick={() => openStar(top.slug)} className="card-print group relative grid cursor-pointer overflow-hidden sm:grid-cols-[300px_1fr]" role="link" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && openStar(top.slug)} aria-label={`Open ${top.name}'s profile`}>
           <div className="relative min-h-[320px] overflow-hidden sm:min-h-[420px]" style={{ background: top.tint }}>
             <svg viewBox="0 0 300 300" className="absolute -left-6 bottom-0 h-[280px] w-[280px]" aria-hidden><path d="M60 250C20 190 40 90 120 50c60-30 130-10 140 50-40-10-80 10-90 50 20 20 10 70-40 90-40 14-60 14-70 10z" fill={top.color} opacity=".85" /></svg>
             <span className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-md border-2 border-[#1F2A44] bg-[#D8501F] px-3 py-1 text-[13px] font-bold text-white"><AIcon n="star" s={15} />Top Contributor</span>
-            {top.photo ? <img src={top.photo} alt={top.name} className="absolute inset-x-0 bottom-0 z-[1] h-full w-full object-contain object-bottom transition-transform duration-500 group-hover:scale-[1.02]" /> : <span className="absolute inset-0 grid place-items-center"><Avatar s={top} size={150} /></span>}
+            {top.photo ? <img src={top.photo} alt={top.name} className="absolute inset-0 z-[1] h-full w-full object-cover object-bottom transition-transform duration-500 group-hover:scale-[1.02]" /> : <span className="absolute inset-0 grid place-items-center"><Avatar s={top} size={150} /></span>}
           </div>
           <div className="p-5 sm:p-6">
             <div className="flex items-start justify-between gap-2"><h2 className="font-display text-[34px] font-extrabold leading-none" style={{ color: INK }}>{top.name}</h2><span className="text-[#EE9B13]"><AIcon n="crown" s={34} duo /></span></div>

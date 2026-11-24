@@ -19,8 +19,8 @@ const SOCIALS: { name: string; brand: BrandName; handle: string; url: string }[]
 ];
 
 const FOUNDERS = [
-  { name: "Rahul Geete", img: "images/rahul.webp", text: "A social educator and community builder passionate about creating equal learning opportunities for every child." },
-  { name: "Jayram Malakar", img: "images/jay.webp", text: "An educator and mentor dedicated to student development, mental well-being, and social awareness through education." },
+  { name: "Rahul Geete", role: "Founder", img: "images/founder-rahul.webp", text: "A social educator and community builder passionate about creating equal learning opportunities for every child." },
+  { name: "Jayram Malakar", role: "Co-Founder", img: "images/founder-jayram.webp", text: "A mechanical engineer turned educator — 5 years in industry and 10+ years of teaching. He believes education is about understanding, not rote learning." },
 ];
 
 function Field({ icon, children, className = "" }: { icon: ReactNode; children: ReactNode; className?: string }) {
@@ -121,12 +121,12 @@ export default function Contact() {
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1.05fr]">
           {FOUNDERS.map((f) => (
             <div key={f.name} className="c-card flex items-start gap-4 p-4 sm:p-5">
-              <div className="c-photo aspect-[4/5] w-[104px] shrink-0 overflow-hidden bg-[#EAF3E3] sm:w-[120px]">
-                <img src={f.img} alt={f.name} className="h-full w-full object-cover object-top" loading="lazy" />
+              <div className="c-photo aspect-[4/5] w-[104px] shrink-0 overflow-hidden rounded-xl bg-[#FFFDF7] sm:w-[120px]">
+                <img src={f.img} alt={f.name} className="h-full w-full object-contain object-center" loading="lazy" />
               </div>
               <div className="min-w-0">
                 <div className="font-display text-[22px] font-extrabold leading-tight text-[#14213D]">{f.name}</div>
-                <span className="mt-1.5 inline-block rounded-full bg-[#F5A524] px-3 py-0.5 text-[12px] font-extrabold text-white">Co-Founder</span>
+                <span className="mt-1.5 inline-block rounded-full bg-[#F5A524] px-3 py-0.5 text-[12px] font-extrabold text-white">{f.role}</span>
                 <p className="mt-2 text-[13.5px] leading-relaxed text-[#3B4763]">{f.text}</p>
                 <div className="mt-3 flex gap-2" aria-hidden>
                   {(["linkedin", "youtube", "instagram", "x", "facebook"] as BrandName[]).map((n) => <BrandIcon key={n} name={n} size={30} />)}

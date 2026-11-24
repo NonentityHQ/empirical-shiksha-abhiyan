@@ -20,15 +20,16 @@ const SHAPES = {
   },
 } as const;
 
-export default function HeroVisual({ id, kind, src, pos = "center", main, accent, children }: { id: string; kind: "curve" | "bow" | "blob"; src: string; pos?: string; main: string; accent: string; children?: ReactNode }) {
+export default function HeroVisual({ id, kind, src, pos = "center", main, accent, fit = "cover", children }: { id: string; kind: "curve" | "bow" | "blob"; src: string; pos?: string; main: string; accent: string; fit?: "cover" | "contain"; children?: ReactNode }) {
   const s = SHAPES[kind];
   const cid = `hero-clip-${id}`;
   const blob = kind === "blob";
+  const mentalHealth = id === "swasthya";
   return (
-    <div className={`relative min-h-[270px] sm:min-h-[350px] lg:absolute ${blob ? "lg:bottom-[84px] lg:right-[9%] lg:top-5 lg:w-[42%]" : "hero-vis lg:inset-y-0"}`} data-depth="9">
-      <svg width="0" height="0" className="absolute" aria-hidden><defs><clipPath id={cid} clipPathUnits="objectBoundingBox"><path d={s.clip} /></clipPath></defs></svg>
-      <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ clipPath: `url(#${cid})`, objectPosition: pos }} />
-      <svg viewBox="0 0 1 1" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
+    <div className={`relative w-full ${mentalHealth ? "aspect-[4/3] min-h-0 overflow-hidden rounded-[22px] bg-[#E6F0EB] shadow-xl lg:absolute lg:aspect-[4/3] lg:inset-y-auto lg:left-auto lg:right-[4%] lg:top-1/2 lg:w-[42%] lg:-translate-y-1/2" : "min-h-[270px] sm:min-h-[350px] lg:absolute"} ${blob ? "lg:bottom-[84px] lg:right-[9%] lg:top-5 lg:w-[42%]" : "hero-vis lg:inset-y-0"}`} data-depth="9" style={mentalHealth ? { background: "rgba(220,235,228,.42)" } : undefined}>
+      {!mentalHealth && <svg width="0" height="0" className="absolute" aria-hidden><defs><clipPath id={cid} clipPathUnits="objectBoundingBox"><path d={s.clip} /></clipPath></defs></svg>}
+      <img src={src} alt="" className={`absolute inset-0 h-full w-full ${fit === "contain" ? "object-contain" : "object-cover"}`} style={{ clipPath: mentalHealth ? "none" : `url(#${cid})`, objectPosition: pos }} />
+      {!mentalHealth && <svg viewBox="0 0 1 1" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
         {blob ? (
           <>
             <path d={s.clip} fill="none" stroke="#fff" strokeWidth="8" vectorEffect="non-scaling-stroke" />
@@ -48,7 +49,7 @@ export default function HeroVisual({ id, kind, src, pos = "center", main, accent
             )}
           </>
         )}
-      </svg>
+      </svg>}
       {children}
     </div>
   );

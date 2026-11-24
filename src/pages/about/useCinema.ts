@@ -116,8 +116,8 @@ const rahul: Builder = (scene, q) => {
   tl.to(q(".fd-main"), { opacity: 0, y: -30, duration: 1 }, 10.5)
     .to(q(".fd-portrait, .fd-stick"), { xPercent: -25, opacity: 0, duration: 1 }, 10.5)
     .fromTo(q(".ph-reveal"), { opacity: 0, yPercent: 6 }, { opacity: 1, yPercent: 0, duration: 1.4, ease: "power2.inOut" }, 10.6)
-    .fromTo(q(".ph-reveal .ph-a"), { scale: 1.35 }, { scale: 1.02, duration: 5, ease: "none" }, 10.6)
-    .fromTo(q(".ph-reveal .ph-b"), { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 1.4, ease: "none" }, 15.2);
+    .fromTo(q(".ph-reveal .ph-a"), { scale: 1.08 }, { scale: 1.01, duration: 5, ease: "none" }, 10.6)
+    .fromTo(q(".ph-reveal .ph-b"), { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 1.4, ease: "none" }, 15.2);
   wordsIn(tl, q(".ph-l1 " + W), 11.4, 0.9, 0.045);
   tl.to(q(".ph-l1"), { opacity: 0, y: -24, duration: 0.6 }, 15.2);
   wordsIn(tl, q(".ph-l2 " + W), 15.9, 0.9, 0.05);
@@ -138,7 +138,7 @@ const jayram: Builder = (scene, q) => {
 
 const turning: Builder = (scene, q, pinned) => {
   const tl = mk(scene, pinned);
-  tl.fromTo(q(".t-p0 img"), { scale: 1.25 }, { scale: 1.05, ease: "none", duration: 13 }, 0)
+  tl.fromTo(q(".t-p0 img"), { scale: 1.08 }, { scale: 1.01, ease: "none", duration: 13 }, 0)
     .fromTo(q(".t-q " + W), { opacity: 0.1, yPercent: 30 }, { opacity: 1, yPercent: 0, stagger: 0.16, duration: 0.8 }, 0.2)
     .to(q(".t-q"), { opacity: 0, yPercent: -10, duration: 1.2 }, 5);
   wordsIn(tl, q(".t-a " + W), 5.6, 0.9, 0.07);
@@ -157,7 +157,7 @@ const pillars: Builder = (scene, q) => {
     const at = i * 3;
     const img = l.querySelector("img");
     if (i > 0) tl.fromTo(l, { opacity: 0 }, { opacity: 1, duration: 1.3, ease: "power2.inOut" }, at - 0.4);
-    if (img) tl.fromTo(img, { scale: 1.3, xPercent: i % 2 ? 3 : -3 }, { scale: 1.02, xPercent: 0, duration: 3.4, ease: "none" }, at - 0.4);
+    if (img) tl.fromTo(img, { scale: 1.08, xPercent: i % 2 ? 1 : -1 }, { scale: 1.01, xPercent: 0, duration: 3.4, ease: "none" }, at - 0.4);
     tl.fromTo(l.querySelectorAll(".p-txt > *"), { opacity: 0, y: 26 }, { opacity: 1, y: 0, stagger: 0.18, duration: 0.8 }, at + 0.3);
     if (i < layers.length - 1) tl.to(l.querySelectorAll(".p-txt"), { opacity: 0, y: -20, duration: 0.6 }, at + 2.5);
     const dots = q(".p-dot");

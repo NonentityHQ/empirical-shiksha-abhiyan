@@ -46,7 +46,7 @@ const MR: Record<string, string> = {
   "Our Social Impact": "आमचा सामाजिक प्रभाव", "Our social impact": "आमचा सामाजिक प्रभाव",
   "Have an idea for Khandwa?": "खंडव्यासाठी काही कल्पना आहे का?", "Rameshwar Kund": "रामेश्वर कुंड",
   "Instagram": "Instagram", "Reels": "रील्स", "YouTube": "YouTube",
-  "Founder": "संस्थापक", "Founder & Institute Director": "संस्थापक आणि संस्था संचालक", "Institute Director": "संस्था संचालक",
+  "Founder": "संस्थापक", "Founder & Institute Director": "सह-संस्थापक", "Co-Founder": "सह-संस्थापक", "Jayram Malakar": "जयराम मालाकार", "Jayram Malakar, Co-Founder": "जयराम मालाकार, सह-संस्थापक", "Institute Director": "संस्था संचालक",
   "Scroll": "खाली स्क्रोल करा", "Target": "लक्ष्य", "Contribution": "योगदान", "Milestones": "टप्पे",
   "Name": "नाव", "Email": "ईमेल", "Phone": "फोन", "Message": "संदेश", "Your name": "तुमचे नाव", "Your message": "तुमचा संदेश",
   "Address": "पत्ता", "Follow us": "आम्हाला फॉलो करा", "Quick Links": "जलद दुवे",

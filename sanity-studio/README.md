@@ -13,7 +13,7 @@ This folder contains a Sanity Studio scaffold designed around the supplied Empir
 
 ## Setup
 1. Create a project at https://www.sanity.io/manage.
-2. Copy `.env.example` to `.env` and set `SANITY_STUDIO_PROJECT_ID`, `SANITY_STUDIO_DATASET`, and `SANITY_STUDIO_PREVIEW_URL`.
+2. Copy `.env.example` to `.env` and set `SANITY_STUDIO_PROJECT_ID`, `SANITY_STUDIO_DATASET`, `SANITY_STUDIO_API_VERSION`, and `SANITY_STUDIO_PREVIEW_URL`.
 3. Add the frontend origins in Sanity project API settings (CORS), including `http://localhost:5173` and your deployed website origin.
 4. Create a Sanity API token with Editor permissions and add `SANITY_API_TOKEN` to `.env`. This token is for local migration scripts only; never put it in the public Vite app.
 5. From this folder run:

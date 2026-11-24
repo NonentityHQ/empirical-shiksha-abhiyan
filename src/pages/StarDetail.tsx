@@ -2,15 +2,18 @@ import { useState } from "react";
 import { AIcon } from "../icons";
 import type { Page } from "../shared";
 import { CountUp } from "../ui";
-import { MILESTONES, MONTHS, hoursOf, pctOf, rankOf, ranked, starBySlug } from "../stars-data";
+import { MILESTONES, MONTHS, hoursOf, pctOf, rankOf, ranked, starBySlug, STARS } from "../stars-data";
 import { Avatar, Leaderboard, Ring, Script } from "./Stars";
+import { useStars } from "../cms";
 
 const INK = "#1F2A44";
 const DEEP = "#17605C";
 const TABS: [string, string][] = [["Overview", "grid"], ["Contribution", "calendar"], ["Achievements", "trophy"], ["Badges", "shield"], ["Impact", "leaf"]];
 
 export default function StarDetail({ id, go, openStar }: { id: string; go: (p: Page) => void; openStar: (slug: string) => void }) {
-  const s = starBySlug(id);
+  const { stars: cmsStars, fromCms } = useStars();
+  const source = fromCms && cmsStars.length ? cmsStars : STARS;
+  const s = starBySlug(id, source);
   const [tab, setTab] = useState("Overview");
   if (!s) {
     return (
@@ -21,8 +24,8 @@ export default function StarDetail({ id, go, openStar }: { id: string; go: (p: P
       </div>
     );
   }
-  const list = ranked();
-  const rank = rankOf(s);
+  const list = ranked(source);
+  const rank = rankOf(s, source);
   const hours = hoursOf(s);
   const pct = pctOf(s);
   const first = s.name.split(" ")[0];

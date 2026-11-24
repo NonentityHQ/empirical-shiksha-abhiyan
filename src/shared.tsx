@@ -26,6 +26,7 @@ import {
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
+import { useSiteSettings } from "./cms";
 
 export type Page = "home" | "about" | "initiatives" | "initiative-detail" | "impact" | "gallery" | "success" | "stars" | "star-detail" | "contact" | "reports";
 export const NAV: { id: Page; label: string }[] = [
@@ -42,6 +43,9 @@ const NAV_HI: Record<string, string> = { home: "मुख्य पृष्ठ"
 
 export const PHONE = "7400845669";
 export const EMAIL = "empiricalshikshaabhiyan@gmail.com";
+
+// CMS-driven contact overrides are applied inside Footer / Socials via useSiteSettings.
+// Keep these constants as safe fallbacks for pages that import them directly.
 
 export const AREAS = [
   { key: "shiksha", hi: "शिक्षा", name: "Shiksha", en: "Education", color: "#2B459E", tint: "#FBF3E4", img: "images/group-banner.webp" },
@@ -270,22 +274,39 @@ export function Navbar({ page, go, onPickArea, flat = false, activeColor, scroll
   );
 }
 
+const SOCIAL_STYLE: Record<string, { bg: string; path: string }> = {
+  youtube: { bg: "bg-[#ff0000]", path: "M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.8 15.5v-7l6.3 3.5-6.3 3.5z" },
+  facebook: { bg: "bg-[#1877f2]", path: "M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" },
+  instagram: { bg: "bg-gradient-to-br from-[#f9ce34] via-[#ee2a7b] to-[#6228d7]", path: "M12 2.2c3.2 0 3.6 0 4.9.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-3.3-.1-4.8-1.7-4.9-4.9-.1-1.3-.1-1.7-.1-4.9s0-3.6.1-4.9c.1-3.2 1.7-4.8 4.9-4.9 1.3-.1 1.7-.1 4.9-.1zM12 0C8.7 0 8.3 0 7 .1 2.7.3.3 2.7.1 7 0 8.3 0 8.7 0 12s0 3.7.1 5c.2 4.3 2.6 6.7 6.9 6.9 1.3.1 1.7.1 5 .1s3.7 0 5-.1c4.3-.2 6.7-2.6 6.9-6.9.1-1.3.1-1.7.1-5s0-3.7-.1-5C23.7 2.7 21.3.3 17 .1 15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-10.5a1.4 1.4 0 1 1-2.9 0 1.4 1.4 0 0 1 2.9 0z" },
+  whatsapp: { bg: "bg-[#25d366]", path: "M17.5 14.4c-.3-.1-1.6-.8-1.9-.9-.3-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.2.1-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.5-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.6-1.5-.8-2-.2-.5-.4-.5-.6-.5h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.8 4.4 3.9 1.5.6 2.1.7 2.9.6.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1 0-.1-.2-.2-.5-.3z M12 2a10 10 0 0 0-8.7 14.9L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.2.8.9-3.1-.2-.3A8.2 8.2 0 1 1 12 20.2z" },
+  linkedin: { bg: "bg-[#0a66c2]", path: "M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.5 8.5h4V23h-4V8.5zM8.5 8.5h3.8v2h.05c.53-1 1.84-2.05 3.79-2.05 4.05 0 4.8 2.67 4.8 6.14V23h-4v-6.5c0-1.55-.03-3.54-2.16-3.54-2.16 0-2.49 1.69-2.49 3.43V23h-4V8.5z" },
+  x: { bg: "bg-black", path: "M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z" },
+};
+
 export function Socials({ className = "mt-6" }: { className?: string }) {
+  const site = useSiteSettings();
+  const phone = (site.phone || PHONE).replace(/\D/g, "").slice(-10);
+  const links = site.socialLinks?.length
+    ? site.socialLinks
+    : [
+        { platform: "youtube", url: "https://www.youtube.com/@empiricalinstituteabhiyan" },
+        { platform: "instagram", url: "https://www.instagram.com/empirical_institute/" },
+        { platform: "whatsapp", url: `https://wa.me/91${phone}` },
+      ];
+
   return (
     <div className={`flex items-center gap-2.5 ${className}`}>
-              <a href="https://www.youtube.com/@empiricalinstituteabhiyan" target="_blank" rel="noopener noreferrer" title="YouTube" className="w-9 h-9 rounded-full bg-[#ff0000] grid place-items-center hover:opacity-90 transition" aria-label="YouTube">
-                <svg viewBox="0 0 24 24" className="w-4 h-4 text-white" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.8 15.5v-7l6.3 3.5-6.3 3.5z"/></svg>
-              </a>
-              <a href="#" title="Facebook" className="w-9 h-9 rounded-full bg-[#1877f2] grid place-items-center hover:opacity-90 transition" aria-label="Facebook">
-                <svg viewBox="0 0 24 24" className="w-4 h-4 text-white" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
-              </a>
-              <a href="https://www.instagram.com/empirical_institute/" target="_blank" rel="noopener noreferrer" title="Instagram" className="w-9 h-9 rounded-full bg-gradient-to-br from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] grid place-items-center hover:opacity-90 transition" aria-label="Instagram">
-                <svg viewBox="0 0 24 24" className="w-4 h-4 text-white" fill="currentColor"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-3.3-.1-4.8-1.7-4.9-4.9-.1-1.3-.1-1.7-.1-4.9s0-3.6.1-4.9c.1-3.2 1.7-4.8 4.9-4.9 1.3-.1 1.7-.1 4.9-.1zM12 0C8.7 0 8.3 0 7 .1 2.7.3.3 2.7.1 7 0 8.3 0 8.7 0 12s0 3.7.1 5c.2 4.3 2.6 6.7 6.9 6.9 1.3.1 1.7.1 5 .1s3.7 0 5-.1c4.3-.2 6.7-2.6 6.9-6.9.1-1.3.1-1.7.1-5s0-3.7-.1-5C23.7 2.7 21.3.3 17 .1 15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-10.5a1.4 1.4 0 1 1-2.9 0 1.4 1.4 0 0 1 2.9 0z"/></svg>
-              </a>
-              <a href={`https://wa.me/91${PHONE}`} target="_blank" rel="noopener noreferrer" title="WhatsApp" className="w-9 h-9 rounded-full bg-[#25d366] grid place-items-center hover:opacity-90 transition" aria-label="WhatsApp">
-                <svg viewBox="0 0 24 24" className="w-4 h-4 text-white" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.6-.8-1.9-.9-.3-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.2.1-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.5-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.6-1.5-.8-2-.2-.5-.4-.5-.6-.5h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.8 4.4 3.9 1.5.6 2.1.7 2.9.6.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1 0-.1-.2-.2-.5-.3z"/><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.2.8.9-3.1-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>
-              </a>
-            </div>
+      {links.map((l) => {
+        const key = (l.platform || "").toLowerCase();
+        const style = SOCIAL_STYLE[key] || SOCIAL_STYLE.instagram;
+        const href = key === "whatsapp" && !l.url.includes("wa.me") ? `https://wa.me/91${phone}` : l.url;
+        return (
+          <a key={key + href} href={href} target="_blank" rel="noopener noreferrer" title={l.handle || l.platform} className={`w-9 h-9 rounded-full ${style.bg} grid place-items-center hover:opacity-90 transition`} aria-label={l.platform}>
+            <svg viewBox="0 0 24 24" className="w-4 h-4 text-white" fill="currentColor"><path d={style.path} /></svg>
+          </a>
+        );
+      })}
+    </div>
   );
 }
 
@@ -389,19 +410,23 @@ const FOOTER_HI_NAV: Partial<Record<Page, string>> = {
 };
 
 export function Footer({ go }: { go: (p: Page) => void; variant?: string }) {
+  const site = useSiteSettings();
+  const phone = site.phone || PHONE;
+  const email = site.email || EMAIL;
+  const logoSrc = site.logoUrl || "images/empirical-mark.png";
   const [emailInput, setEmailInput] = useState("");
   const language = useLang();
   const isHindi = language === "hi";
   const handleUpdatesSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const email = emailInput.trim();
-    if (!email) return;
+    const addr = emailInput.trim();
+    if (!addr) return;
     const subject = encodeURIComponent("Email updates subscription request");
-    const body = encodeURIComponent(`Please contact me with Empirical Shiksha Abhiyan updates.\nMy email address: ${email}`);
-    window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+    const body = encodeURIComponent(`Please contact me with Empirical Shiksha Abhiyan updates.\nMy email address: ${addr}`);
+    window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
     setEmailInput("");
   };
-  const policyMail = (topic: string) => `mailto:${EMAIL}?subject=${encodeURIComponent(`${topic} request`)}`;
+  const policyMail = (topic: string) => `mailto:${email}?subject=${encodeURIComponent(`${topic} request`)}`;
 
   return (
     <footer className="emp-footer relative mt-0 overflow-hidden text-white">
@@ -420,7 +445,7 @@ export function Footer({ go }: { go: (p: Page) => void; variant?: string }) {
             <section className="emp-footer-brand min-w-0 lg:pr-8">
               <div className="emp-footer-brand-lockup flex items-center gap-4">
                 <div className="emp-footer-mark shrink-0">
-                  <img src="images/empirical-mark.png" alt="Empirical Shiksha Abhiyan logo" />
+                  <img src={logoSrc} alt={site.logoAlt || "Empirical Shiksha Abhiyan logo"} />
                 </div>
                 <div className="emp-footer-brand-copy min-w-0">
                   <h3 className="emp-footer-brand-title notranslate font-display font-extrabold leading-[1.12] text-white" translate="no">इंपीरिकल शिक्षा</h3>
@@ -475,11 +500,11 @@ export function Footer({ go }: { go: (p: Page) => void; variant?: string }) {
               <ul className="emp-footer-contact mt-4 space-y-2.5">
                 <li className="flex min-w-0 items-center gap-3.5">
                   <span className="emp-footer-contact-icon"><Phone size={22} /></span>
-                  <a href={`tel:+91${PHONE}`} className="min-w-0 break-words text-white/95 hover:text-[#FFB52E]">+91 {PHONE}</a>
+                  <a href={`tel:+91${phone.replace(/\D/g, "").slice(-10)}`} className="min-w-0 break-words text-white/95 hover:text-[#FFB52E]">+91 {phone}</a>
                 </li>
                 <li className="flex min-w-0 items-center gap-3.5">
                   <span className="emp-footer-contact-icon"><Mail size={22} /></span>
-                  <a href={`mailto:${EMAIL}`} className="min-w-0 break-all text-white/95 hover:text-[#FFB52E]">{EMAIL}</a>
+                  <a href={`mailto:${email}`} className="min-w-0 break-all text-white/95 hover:text-[#FFB52E]">{email}</a>
                 </li>
                 <li className="flex min-w-0 items-start gap-3.5">
                   <span className="emp-footer-contact-icon mt-0.5"><MapPin size={23} /></span>

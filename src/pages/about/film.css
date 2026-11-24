@@ -506,3 +506,222 @@
 .film.is-desk .fd-r .fd-skill em { font-size: .78em; }
 .film.is-desk .fd-r .fd-panel h3 { font-size: calc(var(--u) * 1.5); }
 .film.is-desk .fd-r .fd-panel h3 { font-size: calc(var(--u) * 1.3); flex-wrap: nowrap; }
+
+
+/* v29 — image framing pass: keep faces and full portraits inside their frames. */
+.film .fd-portrait {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  overflow: visible;
+}
+.film .fd-portrait img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 70svh;
+  margin: 0 !important;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.film .pe-fig img {
+  display: block;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.film .bp-b { aspect-ratio: 4 / 3; }
+.film .bp img,
+.film .mp img,
+.film .today-col img {
+  width: 100%;
+  height: 106%;
+  object-fit: cover;
+}
+.film .ph { object-position: center 42%; }
+.film .ph-b { object-position: center 28% !important; }
+.film .pillar img { object-position: center 48%; }
+@media (min-width: 900px) {
+  .film.is-desk .fd-portrait {
+    height: 100%;
+    width: 100%;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .film.is-desk .fd-portrait img {
+    width: auto !important;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    margin: 0 !important;
+  }
+  .film.is-desk .pe-fig img {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+  }
+  .film.is-desk .ph { object-position: center 38%; }
+  .film.is-desk .ph-b { object-position: center 24% !important; }
+}
+@media (max-width: 899.98px) {
+  .film .fd-portrait img { max-height: none; width: 100%; height: auto; }
+}
+
+
+/* v29 image framing pass: preserve complete portrait proportions across screen sizes. */
+.film .pe-fig,
+.film .fd-portrait {
+  overflow: hidden;
+  border-radius: 20px 20px 0 0;
+  background: #FFFDF7;
+  box-shadow: 0 18px 34px -24px rgba(31,42,68,.42);
+}
+.film .pe-fig img,
+.film .fd-portrait img {
+  display: block;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+.film.is-desk .pe-fig img {
+  width: auto !important;
+  height: 100% !important;
+}
+.film.is-desk .fd-portrait img {
+  width: auto !important;
+  height: 100% !important;
+  max-height: 100% !important;
+}
+/* The final scene now uses framed real portraits, not the old transparent cut-outs. */
+.film.is-cinema .f-cut {
+  overflow: hidden;
+  border: 5px solid rgba(255,253,247,.92);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background: #FFFDF7;
+  box-shadow: 0 24px 50px -24px rgba(0,0,0,.55);
+}
+.film.is-cinema .f-cut img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: center bottom;
+}
+@media (max-width: 899.98px) {
+  .film .pe-fig { width: 100%; }
+  .film .pe-fig img { width: 100% !important; height: auto !important; }
+  .film .fd-portrait { overflow: hidden; }
+  .film .fd-portrait img { width: 100% !important; height: auto !important; }
+  .film.is-cinema .f-cut { border-width: 3px; border-radius: 14px 14px 0 0; }
+}
+
+
+/* About opening image: preserve the full photo; the blurred underlay fills any letterbox space. */
+.film .s-open .bg { background: #17100d; }
+.film .s-open .bg::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  background: url("/images/real-kund.webp") center / cover no-repeat;
+  filter: blur(18px) brightness(.48);
+  transform: scale(1.04);
+}
+.film .s-open .bg img {
+  object-fit: contain;
+  object-position: center center;
+}
+@media (max-width: 899.98px) {
+  .film .s-open .bg img { position: relative; z-index: 1; }
+  /* Keep the finale founder photos inside the available mobile width. */
+  .film.is-cinema .f-cut img { width: 100%; height: auto; max-width: 100%; }
+}
+
+
+/* v30 — founder portraits are true-alpha cut-outs: no baked checkerboard,
+   white image tile, clipping frame, or photo-card background. */
+.film .pe-fig,
+.film .fd-portrait,
+.film.is-cinema .f-cut {
+  overflow: visible !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+.film .pe-fig img,
+.film .fd-portrait img,
+.film.is-cinema .f-cut img {
+  background: transparent !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  filter: drop-shadow(0 12px 16px rgba(20, 28, 48, .16));
+}
+@media (min-width: 900px) {
+  .film.is-desk .pe-fig img,
+  .film.is-desk .fd-portrait img {
+    width: auto !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+  }
+}
+@media (max-width: 899.98px) {
+  .film .pe-fig img,
+  .film .fd-portrait img,
+  .film.is-cinema .f-cut img {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+}
+
+
+/* ---- About opening: photo fills the screen (never sinks / letterboxes) and the headline stays readable ---- */
+.film .s-open .bg { background: #17100d; }
+.film .s-open .bg::before { content: none; }
+.film .s-open .bg img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 32%;
+}
+/* a dark-to-clear scrim only behind the words, so the upper photo stays fully visible */
+.film .s-open .open-copy::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 78%;
+  background: linear-gradient(0deg, rgba(14,8,4,.88) 0%, rgba(14,8,4,.66) 38%, rgba(14,8,4,.24) 74%, transparent 100%);
+  z-index: -1; pointer-events: none;
+}
+.film .s-open .open-copy .q {
+  color: #FFF8EA; font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0,0,0,.7), 0 4px 18px rgba(0,0,0,.65), 0 10px 44px rgba(0,0,0,.5);
+}
+.film .s-open .open-copy .q .w > span,
+.film .s-open .open-copy .q .words-source {
+  /* no highlighter: the dark scrim + text-shadow keep the bold words readable */
+  background: none; padding: 0;
+}
+.film .s-open .open-copy .a { text-shadow: 0 1px 2px rgba(0,0,0,.75), 0 4px 22px rgba(0,0,0,.7); }
+@media (max-width: 899.98px) {
+  .film .s-open .bg img { position: absolute; z-index: 0; }
+  .film .s-open .open-copy::before { height: 88%; }
+}
+
+/* v30 — Jayram page: even rows, no half-width lists, no empty cards */
+.film.is-desk .fd-r .fd-panel ul.two { display: flex; flex-direction: column; columns: auto; grid-template-rows: none; }
+.film.is-desk .fd-r .fd-panel ul > li,
+.film.is-desk .fd-r .fd-card ul > li { flex: 1 1 0; align-items: center; align-self: stretch; }
+.film.is-desk .fd-r .fd-panel ul > li:last-child,
+.film.is-desk .fd-r .fd-card ul > li:last-child { border-bottom: 0; }
+.film.is-desk .fd-r .fd-card ul { flex: 1; display: flex; flex-direction: column; margin-top: calc(var(--u) * .4); }
+.film.is-desk .fd-r .fd-cards { grid-auto-rows: auto; grid-template-rows: auto minmax(0, 1fr); }
+.film.is-desk .fd-r .fd-card { justify-content: flex-start; }
+.film.is-desk .fd-r .fd-card > p { font-size: calc(var(--u) * 1.15); line-height: 1.5; margin-top: calc(var(--u) * .5); }
+.film.is-desk .fd-r .fd-card .fd-item { font-size: calc(var(--u) * 1); line-height: 1.35; }
+.film.is-desk .fd-r .fd-card .fd-item svg { color: #2B459E; }
+.film.is-desk .fd-r .fd-panel ul > li.fd-item { padding-block: calc(var(--u) * .3); }
+.film.is-desk .fd-r .fd-card h3 { flex-wrap: nowrap; font-size: calc(var(--u) * 1.3); }

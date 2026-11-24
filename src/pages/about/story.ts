@@ -16,28 +16,28 @@ const I = (n: string) => `/images/${n}`;
 
 export const IMG = {
   open: I("real-kund.webp"), // atmospheric steps + pond
-  rahul: I("about-rahul-trim.webp"), // transparent cut-out, cropped to the subject (same crop of about-rahul.webp)
-  jayram: I("about-jayram-trim.webp"), // transparent cut-out, cropped to the subject (same crop of about-jayram.webp)
-  classroom: I("shiksha.webp"), // replace: illustrated classroom, not a real photo
-  community: I("volunteers.webp"),
+  rahul: I("founder-rahul.webp"), // true-alpha cut-out based on the supplied charcoal blazer / blue shirt portrait
+  jayram: I("founder-jayram.webp"), // true-alpha cut-out based on the supplied navy suit / white shirt portrait
+  classroom: I("group-banner.webp"), // real photo: students & volunteers
+  community: I("real-kund-2.webp"), // landscape photo: volunteers cleaning at the kund
   buildPlant: I("real-plant.webp"),
   buildTarp: I("clean-group-2.webp"),
-  buildRun: I("clogrun.webp"), // replace: looks generated
-  turnA: I("real-rally.webp"),
-  turnB: I("init-rally.webp"),
+  buildRun: I("gallery/photo-28.webp"), // real photo: street cleanup
+  turnA: I("real-kund-2.webp"),
+  turnB: I("real-kund.webp"),
   turnC: I("real-group.webp"),
-  begin: I("shiksha.webp"), // replace: need a real early-batch photo
+  begin: I("real-rally.webp"), // real photo: awareness rally (swap for an early-batch photo if you have one)
   beginGroup: I("real-group.webp"),
   kund: I("clean-group-1.webp"), // Rameshwar Kund
   kund2: I("real-kund-2.webp"),
   pShiksha: I("group-banner.webp"),
-  pSwachhata: I("clean-group-2.webp"),
-  pParyavaran: I("init-environment.webp"),
-  pSwasthya: I("swasthya.webp"), // replace: looks generated
-  todayA: I("paryavaran.webp"), // replace: looks generated
-  todayB: I("init-rally-photo.webp"),
+  pSwachhata: I("real-kund-2.webp"),
+  pParyavaran: I("real-plant.webp"),
+  pSwasthya: I("init-rally-photo.webp"), // landscape photo: awareness rally
+  todayA: I("gallery/photo-22.webp"), // real photo: volunteers at a drive
+  todayB: I("gallery/photo-31.webp"), // real photo: volunteers on the street
   todayC: I("team-gloves.webp"),
-  todayD: I("real-rally.webp"),
+  todayD: I("gallery/photo-17.webp"), // real photo: street cleanup
   finalA: I("init-environment.webp"),
   finalB: I("real-group.webp"),
   finalC: I("clean-group-1.webp"),
@@ -71,7 +71,7 @@ export const JAYRAM = {
   ] as Detail[],
   numbers: [
     { value: 5, suffix: " years", label: "Industry Experience" },
-    { value: 12, suffix: " years", label: "Institute Leadership Experience" },
+    { value: 10, suffix: "+ years", label: "Teaching Experience" },
   ],
   execution: { text: "His role in turning ideas into action" } as Detail,
 };
@@ -93,7 +93,7 @@ export const PILLARS = [
 ] as const;
 
 export const FAQ = [
-  { q: "Who leads Empirical Shiksha Abhiyan Samiti?", a: "The organisation was founded by Rahul Geete and Jayram Malakar, with support from a team of 60+ volunteers in Khandwa." },
+  { q: "Who leads Empirical Shiksha Abhiyan Samiti?", a: "The organisation was founded by Rahul Geete, with Jayram Malakar as Co-Founder, supported by a team of 60+ volunteers in Khandwa." },
   { q: "Do you accept donations?", a: "No. Our founders personally cover the organisation’s expenses. We do not request or accept public donations." },
   { q: "What is the Eklavya Batch?", a: "A free, regular academic support programme for students from middle-income and economically disadvantaged families in Khandwa." },
   { q: "How can I become a volunteer?", a: "Send us a message on WhatsApp or through the Contact page. Students, teachers and neighbours who can spare time each week are welcome." },
@@ -140,31 +140,36 @@ export const RAHUL_F: FounderData = {
 };
 
 export const JAYRAM_F: FounderData = {
-  id: "jayram", side: "r", img: IMG.jayram, alt: "Jayram Malakar, Founder and Institute Director", name: "Jayram Malakar", role: "Founder & Institute Director",
-  tag: "Founder's Journey",
-  head: ["“Skills have meaning when they serve society", "and give something back to nature.”"],
-  intro: "With experience in technical education, design tools and institutional leadership, he guides students through Empirical Shiksha Abhiyan and contributes to society and nature through tree planting and the care of local water sources.",
+  id: "jayram", side: "r", img: IMG.jayram, alt: "Jayram Malakar, Co-Founder", name: "Jayram Malakar", role: "Co-Founder",
+  tag: "Co-Founder's Journey",
+  head: ["“A child from a small city has as much ability as one from a big city", "— they only need the right direction and practical guidance.”"],
+  intro: "A mechanical engineer turned educator, with five years in industry and over ten years of teaching. He believes education is about understanding, not rote learning.",
   decor: "building",
-  note: "He teaches these subjects to students in collaboration with Rahul Sir.",
   stats: [
-    { icon: "Trophy", big: "12+ years", label: "Institute Leadership Experience", tone: "yellow" },
-    { icon: "Briefcase", big: "5+ years", label: "Industry and Practical Experience", tone: "yellow" },
-    { icon: "Users", big: "Broad teaching experience", label: "Technical, competitive and foundational subjects", tone: "yellow" },
+    { icon: "Trophy", big: "10+ years", label: "Teaching Experience", tone: "yellow" },
+    { icon: "Briefcase", big: "5 years", label: "Industry Experience, Pithampur", tone: "yellow" },
+    { icon: "Users", big: "Since 2017", label: "With Empirical Shiksha Abhiyan", tone: "yellow" },
   ],
   panels: [
-    { icon: "Settings", title: "Design Tools and PCM Expertise", items: ["AutoCAD – 3 Years", "Autodesk Revit – 3 Years", "3D Max – 3 Years", "Physics – 4 Years", "Chemistry – 4 Years", "Maths – 4 Years"], mark: "orange" },
-    { icon: "BookOpen", title: "Teaching and Subject Expertise", items: [...RAHUL.engineering, ...RAHUL.exam], two: true, mark: "orange" },
+    { icon: "Monitor", title: "Design Software Taught", items: ["AutoCAD", "SolidWorks", "Pro-E", "3ds Max", "Google SketchUp", "Revit Architecture"], two: true, mark: "orange" },
+    { icon: "BookOpen", title: "Career Journey", items: [
+      "2006–2010: B.E. Mechanical Engineering, Khandwa",
+      "2010–2015: Development Engineer, Porwal Auto Components Ltd., Pithampur",
+      "2015–2016: Teaching in Indore",
+      "Khandwa: Mechanical and Civil design software teaching",
+      "2017–Present: Empirical Shiksha Abhiyan",
+    ], mark: "orange" },
   ],
   cards: [
-    { icon: "Target", title: "Competitive Exam Guidance", chips: ["MPPSC", "SSC JE", "RRB JE", "State AE/JE"], sub: "Along with other technical and state-level competitive examinations", tone: "cream" },
-    { icon: "Users", title: "Academic Leadership and Management", items: ["Curriculum planning and academic quality", "Faculty guidance and training", "Institution operations and long-term academic development"], tone: "cream" },
+    { icon: "GraduationCap", title: "Education", sub: "B.E. Mechanical Engineering (2006–2010), Khandwa", tone: "cream" },
+    { icon: "Users", title: "From Factory to Classroom", items: ["5 years as Development Engineer at Porwal Auto Components Ltd., Pithampur", "Learned how textbook knowledge works on the factory floor", "Teaching since 2015 — Indore first, then Khandwa"], tone: "cream" },
   ],
   bottom: {
     tag: "Teaching Philosophy",
-    quote: "Preparing every student for competitive environments through practical skills, strong concepts and the right strategy.",
+    quote: "Learning should not be rote memorisation — it should become understanding.",
     chips: [
-      { icon: "Monitor", label: "Technical Design" }, { icon: "Settings", label: "Engineering Subjects" },
-      { icon: "Target", label: "Competitive Exams" }, { icon: "Users", label: "Student Mentorship" }, { icon: "BarChart3", label: "Academic Leadership" },
+      { icon: "Monitor", label: "Design Software" }, { icon: "Briefcase", label: "Industry Experience" },
+      { icon: "Settings", label: "Mechanical and Civil" }, { icon: "Users", label: "Student Mentorship" }, { icon: "Target", label: "Practical Learning" },
     ],
   },
 };

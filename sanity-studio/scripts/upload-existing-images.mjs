@@ -6,6 +6,7 @@ import path from 'node:path'
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID
 const dataset = process.env.SANITY_STUDIO_DATASET || 'production'
 const token = process.env.SANITY_API_TOKEN
+const apiVersion = process.env.SANITY_STUDIO_API_VERSION || '2026-07-01'
 
 if (!projectId || projectId === 'YOUR_PROJECT_ID' || !token) {
   throw new Error('Set SANITY_STUDIO_PROJECT_ID and SANITY_API_TOKEN in sanity-studio/.env before uploading.')
@@ -15,7 +16,7 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const imageDir = path.resolve(here, '../../public/images')
 if (!existsSync(imageDir)) throw new Error(`Image folder not found: ${imageDir}`)
 
-const client = createClient({projectId, dataset, apiVersion: '2026-07-01', useCdn: false, token})
+const client = createClient({projectId, dataset, apiVersion, useCdn: false, token})
 const files = readdirSync(imageDir).filter((name) => /\.(png|jpe?g|webp|gif|avif)$/i.test(name)).sort()
 const mapping = {}
 

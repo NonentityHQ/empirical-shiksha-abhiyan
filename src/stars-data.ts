@@ -31,7 +31,7 @@ export const MILESTONES = [
 export const STARS: Star[] = [
   {
     slug: "rahul-geete", name: "Rahul Geete", initials: "RG", role: "Environment Volunteer", roleIcon: "leaf", cat: "Environment",
-    photo: "images/about-rahul.webp", color: "#3A7D44", tint: "#E4EED8", target: 400,
+    photo: "images/founder-rahul.webp", color: "#3A7D44", tint: "#E4EED8", target: 400,
     monthly: [18, 22, 24, 26, 30, 32, 34, 36, 38, 42, 54], since: "Jan 2024", years: "2+ Years Active", streak: 12, longest: 12,
     quote: "Small efforts, done consistently, can make a big difference for Khandwa.",
     be: "Consistent efforts, small actions and a service mindset can create a cleaner, greener Khandwa.",
@@ -90,8 +90,13 @@ export const STARS: Star[] = [
   },
 ];
 
-export const hoursOf = (s: Star) => s.monthly.reduce((a, b) => a + b, 0);
-export const pctOf = (s: Star) => Math.min(100, Math.round((hoursOf(s) / s.target) * 100));
-export const ranked = () => [...STARS].sort((a, b) => hoursOf(b) - hoursOf(a));
-export const rankOf = (s: Star) => ranked().findIndex((x) => x.slug === s.slug) + 1;
-export const starBySlug = (slug: string) => STARS.find((s) => s.slug === slug);
+/** Prefer live hours from CMS ledger when present (attached as _liveHours). */
+export const hoursOf = (s: Star) => {
+  const anyS = s as Star & { _liveHours?: number };
+  if (typeof anyS._liveHours === "number") return anyS._liveHours;
+  return s.monthly.reduce((a, b) => a + b, 0);
+};
+export const pctOf = (s: Star) => Math.min(100, Math.round((hoursOf(s) / (s.target || 1)) * 100));
+export const ranked = (list: Star[] = STARS) => [...list].sort((a, b) => hoursOf(b) - hoursOf(a));
+export const rankOf = (s: Star, list: Star[] = STARS) => ranked(list).findIndex((x) => x.slug === s.slug) + 1;
+export const starBySlug = (slug: string, list: Star[] = STARS) => list.find((s) => s.slug === slug);

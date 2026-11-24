@@ -1,7 +1,10 @@
 import { Bi, OnlyHi } from "../lang";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { PageHero } from "../shared";
 import { LeafBranch } from "../decor";
+import ReelsCarousel from "../ReelsCarousel";
+import { ALBUMS, CAT_LABEL, GALLERY, type GalleryCat, type GalleryPhoto } from "../galleryData";
 
 type AreaKey = "shiksha" | "swachhata" | "paryavaran" | "swasthya";
 
@@ -151,10 +154,10 @@ const SECTIONS: {
     color: "#2B459E",
     tint: "#FBF3E4",
     collage: [
-      "images/group-banner.webp",
-      "images/team-gloves.webp",
-      "images/group-banner.webp",
-      "images/init-rally.webp",
+      "images/gallery/photo-01.webp",
+      "images/gallery/photo-41.webp",
+      "images/gallery/photo-44.webp",
+      "images/gallery/photo-05.webp",
     ],
   },
   {
@@ -167,10 +170,10 @@ const SECTIONS: {
     color: "#D8501F",
     tint: "#FBE6C8",
     collage: [
-      "images/clean-group-1.webp",
-      "images/clean-group-2.webp",
-      "images/team-gloves.webp",
-      "images/clean-group-1.webp",
+      "images/gallery/photo-07.webp",
+      "images/gallery/photo-13.webp",
+      "images/gallery/photo-19.webp",
+      "images/gallery/photo-28.webp",
     ],
   },
   {
@@ -183,10 +186,10 @@ const SECTIONS: {
     color: "#3A7D44",
     tint: "#E4EED8",
     collage: [
-      "images/init-environment.webp",
-      "images/init-environment.webp",
-      "images/team-gloves.webp",
-      "images/clean-group-1.webp",
+      "images/gallery/photo-04.webp",
+      "images/gallery/photo-06.webp",
+      "images/gallery/photo-45.webp",
+      "images/gallery/photo-39.webp",
     ],
   },
   {
@@ -199,60 +202,85 @@ const SECTIONS: {
     color: "#D8501F",
     tint: "#FBE6C8",
     collage: [
-      "images/init-rally.webp",
-      "images/group-banner.webp",
-      "images/team-gloves.webp",
-      "images/init-rally.webp",
+      "images/init-rally-photo.webp",
+      "images/gallery/photo-32.webp",
+      "images/gallery/photo-22.webp",
+      "images/real-group.webp",
     ],
   },
 ];
 
-const MONTHLY: Record<AreaKey, { month: string; images: { src: string; caption: string }[] }[]> = {
-  shiksha: [{
-    month: "November 2026",
-    images: [
-      { src: "images/group-banner.webp", caption: "Eklavya Batch — evening class" },
-      { src: "images/team-gloves.webp", caption: "Doubt-clearing session" },
-      { src: "images/group-banner.webp", caption: "Group study circle" },
-      { src: "images/init-rally.webp", caption: "Reading hour" },
-      { src: "images/group-banner.webp", caption: "Homework support" },
-      { src: "images/team-gloves.webp", caption: "Weekend revision" },
-    ],
-  }],
-  swachhata: [{
-    month: "November 2026",
-    images: [
-      { src: "images/clean-group-1.webp", caption: "Rameshwar Kund cleanup" },
-      { src: "images/clean-group-2.webp", caption: "Clog Run drive" },
-      { src: "images/team-gloves.webp", caption: "Volunteer team at site" },
-      { src: "images/clean-group-1.webp", caption: "Weekly kund cleaning" },
-      { src: "images/clean-group-2.webp", caption: "Waste segregation" },
-      { src: "images/team-gloves.webp", caption: "Community drive" },
-    ],
-  }],
-  paryavaran: [{
-    month: "November 2026",
-    images: [
-      { src: "images/init-environment.webp", caption: "Sapling plantation" },
-      { src: "images/team-gloves.webp", caption: "Green space care" },
-      { src: "images/init-environment.webp", caption: "Tree nurturing" },
-      { src: "images/clean-group-1.webp", caption: "Kund surroundings" },
-      { src: "images/init-environment.webp", caption: "Volunteer planting" },
-      { src: "images/team-gloves.webp", caption: "Community greening" },
-    ],
-  }],
-  swasthya: [{
-    month: "November 2026",
-    images: [
-      { src: "images/init-rally.webp", caption: "Awareness session" },
-      { src: "images/group-banner.webp", caption: "Student circle talk" },
-      { src: "images/init-rally.webp", caption: "Phone addiction workshop" },
-      { src: "images/team-gloves.webp", caption: "Peer support group" },
-      { src: "images/init-rally.webp", caption: "Well-being discussion" },
-      { src: "images/group-banner.webp", caption: "Classroom dialogue" },
-    ],
-  }],
-};
+const COUNT = (k: AreaKey) => ALBUMS[k].length;
+
+/* ---- Lightbox + grid shared by album pages and the "All Photos" section ---- */
+function Lightbox({ photos, index, onClose, onMove }: { photos: GalleryPhoto[]; index: number; onClose: () => void; onMove: (d: number) => void }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowRight") onMove(1);
+      else if (e.key === "ArrowLeft") onMove(-1);
+    };
+    window.addEventListener("keydown", k);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", k); document.body.style.overflow = prev; };
+  }, [onClose, onMove]);
+  const p = photos[index];
+  const btn = "absolute top-1/2 -translate-y-1/2 grid h-12 w-12 place-items-center rounded-full bg-white/90 text-ink text-2xl font-bold shadow-lg hover:bg-white";
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/85 p-4" role="dialog" aria-modal="true" aria-label={p.caption} onClick={onClose}>
+      <figure className="relative max-h-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
+        <img src={p.src} alt={p.caption} className="max-h-[80vh] w-auto max-w-full rounded-xl object-contain shadow-2xl" />
+        <figcaption className="mt-3 text-center text-sm font-semibold text-white">{p.caption} <span className="text-white/60">· {index + 1} / {photos.length}</span></figcaption>
+      </figure>
+      <button type="button" onClick={onClose} className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/90 text-xl font-bold text-ink shadow-lg hover:bg-white" aria-label="Close">×</button>
+      <button type="button" onClick={(e) => { e.stopPropagation(); onMove(-1); }} className={`${btn} left-3`} aria-label="Previous photo">‹</button>
+      <button type="button" onClick={(e) => { e.stopPropagation(); onMove(1); }} className={`${btn} right-3`} aria-label="Next photo">›</button>
+    </div>,
+    document.body,
+  );
+}
+
+function PhotoGrid({ photos }: { photos: GalleryPhoto[] }) {
+  const [open, setOpen] = useState<number | null>(null);
+  const move = (d: number) => setOpen((i) => (i === null ? i : (i + d + photos.length) % photos.length));
+  return (
+    <>
+      <div className="columns-2 md:columns-3 lg:columns-4 gap-3 md:gap-4 [&>*]:mb-3 md:[&>*]:mb-4">
+        {photos.map((p, i) => (
+          <button key={p.src} type="button" onClick={() => setOpen(i)} className="group relative block w-full overflow-hidden rounded-2xl shadow-md ring-1 ring-black/5 break-inside-avoid focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#EE9B13]">
+            <img src={p.src} alt={p.caption} loading="lazy" decoding="async" className="block h-auto w-full transition duration-500 group-hover:scale-105" />
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent p-3 pt-8 text-left text-[13px] font-semibold leading-snug text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">{p.caption}</span>
+          </button>
+        ))}
+      </div>
+      {open !== null && <Lightbox photos={photos} index={open} onClose={() => setOpen(null)} onMove={move} />}
+    </>
+  );
+}
+
+function AllPhotos() {
+  const [cat, setCat] = useState<GalleryCat | "all">("all");
+  const shown = cat === "all" ? GALLERY : GALLERY.filter((p) => p.cat === cat);
+  const chip = (active: boolean) => `h-10 rounded-full px-4 text-[13px] font-bold transition ${active ? "bg-ink text-white shadow" : "bg-white text-slate-700 ring-1 ring-black/10 hover:bg-slate-50"}`;
+  return (
+    <section id="all-photos" className="relative bg-[#FBF3E4] py-12 md:py-16">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div className="mb-7 text-center">
+          <h2 className="font-display font-extrabold text-[28px] sm:text-[36px] text-ink"><Bi en="All Photos" hi="सभी तस्वीरें" /></h2>
+          <p className="mt-1.5 text-[14px] text-slate-600"><Bi en={`${GALLERY.length} real moments from our drives, rallies and plantations. Tap a photo to open it.`} hi={`हमारे अभियानों, रैलियों और पौधारोपण के ${GALLERY.length} असली पल। बड़ा करने के लिए फ़ोटो पर टैप करें।`} /></p>
+        </div>
+        <div className="mb-7 flex flex-wrap justify-center gap-2">
+          <button type="button" onClick={() => setCat("all")} className={chip(cat === "all")}><Bi en="All" hi="सभी" /></button>
+          {(Object.keys(CAT_LABEL) as GalleryCat[]).map((k) => (
+            <button key={k} type="button" onClick={() => setCat(k)} className={chip(cat === k)}><Bi en={CAT_LABEL[k].en} hi={CAT_LABEL[k].hi} /></button>
+          ))}
+        </div>
+        <PhotoGrid key={cat} photos={shown} />
+      </div>
+    </section>
+  );
+}
 
 function getAreaFromHash(): AreaKey | null {
   const h = window.location.hash.replace("#/", "");
@@ -298,29 +326,22 @@ export default function Gallery() {
           <button onClick={backToGallery} className="inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-ink transition mb-8">
             ← Back to Gallery
           </button>
-          {MONTHLY[area].map((album) => (
-            <div key={album.month} className="mb-14">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-11 h-11 rounded-full grid place-items-center shadow-sm" style={{ background: sec.color }}>
-                  <SectionIcon k={area} />
-                </div>
-                <div>
-                  <h2 className="font-display font-extrabold text-2xl text-ink">{album.month}</h2>
-                  <p className="text-sm text-slate-500">Work done under {sec.titleEn}</p>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-5">
-                {album.images.map((im, i) => (
-                  <div key={i} className="group relative overflow-hidden rounded-2xl aspect-[4/3] shadow-md ring-1 ring-black/5">
-                    <img src={im.src} alt={im.caption} className="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-                    <div className="absolute bottom-3 left-3 right-3 text-white text-sm font-semibold leading-snug">{im.caption}</div>
-                  </div>
-                ))}
-              </div>
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-11 h-11 rounded-full grid place-items-center shadow-sm" style={{ background: sec.color }}>
+              <SectionIcon k={area} />
             </div>
-          ))}
+            <div>
+              <h2 className="font-display font-extrabold text-2xl text-ink"><Bi en={sec.titleEn} hi={sec.titleHi} /></h2>
+              <p className="text-sm text-slate-500">{COUNT(area) ? `${COUNT(area)} photos from our work` : "Photos coming soon"}</p>
+            </div>
+          </div>
+          {COUNT(area) ? <PhotoGrid photos={ALBUMS[area]} /> : (
+            <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-white/70 p-8 text-center text-slate-600">
+              <Bi en="We are collecting photos from our awareness sessions. They will appear here soon." hi="हम जागरूकता सत्रों की तस्वीरें इकट्ठा कर रहे हैं। वे जल्द ही यहाँ दिखेंगी।" />
+            </div>
+          )}
         </section>
+        <ReelsCarousel page={area} />
       </>
     );
   }
@@ -332,7 +353,7 @@ export default function Gallery() {
         eyebrow="Gallery"
         title={<>Moments from <span className="text-flame">the ground</span></>}
         sub="Photographs and stories from our classes, cleanups, environment work and awareness sessions."
-        img="images/clean-group-1.webp"
+        img="images/gallery/photo-07.webp"
       />
 
       <div>
@@ -393,7 +414,7 @@ export default function Gallery() {
 
                   <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-[12px] sm:text-[13px] font-semibold text-slate-600 ring-1 ring-black/5">
                     <span className="w-2 h-2 rounded-full" style={{ background: s.color }} />
-                    {MONTHLY[s.key][0].month} · {MONTHLY[s.key][0].images.length} photos
+                    {COUNT(s.key) ? `${COUNT(s.key)} photos` : "Photos coming soon"}
                   </div>
                   <div className="mt-6 sm:mt-8 flex items-center gap-3">
                     <button
@@ -468,6 +489,8 @@ export default function Gallery() {
           </section>
         ))}
       </div>
+      <ReelsCarousel page="gallery" />
+      <AllPhotos />
     </>
   );
 }

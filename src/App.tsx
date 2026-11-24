@@ -16,6 +16,7 @@ import StarDetail from "./pages/StarDetail";
 import SuccessStories from "./pages/SuccessStories";
 import InitiativeDetail from "./pages/InitiativeDetail";
 import Reports from "./pages/Reports";
+import CmsPage from "./CmsPage";
 
 type RouteState = { page: Page; initiativeId: string };
 
@@ -119,17 +120,17 @@ export default function App() {
       <Navbar page={page} go={go} onPickArea={goSection} flat={false} activeColor={page === "initiative-detail" && (initiativeId === "swachhata" || initiativeId === "paryavaran") ? "#1A7F78" : page === "initiative-detail" && initiativeId === "swasthya" ? "#2B459E" : "#2B459E"} scrolled={scrolled} visible={navVisible && !filmHidesBars} />
       <SubNav page={page} onPick={goSection} activeKey={initiativeId} navVisible={navVisible} hidden={filmHidesBars} />
       <main className={`flex-1 page-fade ${page === "contact" || page === "initiative-detail" || page === "success" || page === "about" || page === "reports" ? "" : "hero-under"}`} key={page === "gallery" || page === "initiative-detail" || page === "star-detail" ? `${page}:${initiativeId}` : page}>
-        {page === "home" && <Home go={go} />}
-        {page === "about" && <About go={go} />}
-        {page === "initiatives" && <Initiatives onPick={goSection} />}
+        {page === "home" && <CmsPage pageKey="home" fallback={<Home go={go} />} />}
+        {page === "about" && <CmsPage pageKey="about" fallback={<About go={go} />} />}
+        {page === "initiatives" && <CmsPage pageKey="initiatives" fallback={<Initiatives onPick={goSection} />} />}
         {page === "initiative-detail" && <InitiativeDetail id={initiativeId} goBack={() => go("initiatives")} />}
-        {page === "impact" && <Impact go={go} />}
-        {page === "gallery" && <Gallery />}
-        {page === "success" && <SuccessStories go={go} />}
-        {page === "stars" && <Stars go={go} openStar={openStar} />}
+        {page === "impact" && <CmsPage pageKey="impact" fallback={<Impact go={go} />} />}
+        {page === "gallery" && <CmsPage pageKey="gallery" fallback={<Gallery />} />}
+        {page === "success" && <CmsPage pageKey="success" fallback={<SuccessStories go={go} />} />}
+        {page === "stars" && <CmsPage pageKey="stars" fallback={<Stars go={go} openStar={openStar} />} />}
         {page === "star-detail" && <StarDetail id={initiativeId} go={go} openStar={openStar} />}
-        {page === "contact" && <Contact />}
-        {page === "reports" && <Reports />}
+        {page === "contact" && <CmsPage pageKey="contact" fallback={<Contact />} />}
+        {page === "reports" && <CmsPage pageKey="reports" fallback={<Reports />} />}
       </main>
       {page === "initiative-detail" && initiativeId !== "swasthya" ? <InitFooter go={go} variant={initiativeId} /> : <Footer go={go} variant={page === "initiative-detail" ? initiativeId : undefined} />}
     </div>

@@ -1,21 +1,28 @@
 /// <reference types="vite/client" />
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
+import type { Star, Cat, Badge } from "./stars-data";
+import { MILESTONES as STATIC_MILESTONES, STARS as STATIC_STARS, hoursOf as staticHoursOf } from "./stars-data";
 
 /* ------------------------------------------------------------------
    Tiny read-only Sanity client (plain fetch, no extra dependency).
    - Set VITE_SANITY_PROJECT_ID (+ VITE_SANITY_DATASET) in .env to go live.
-   - Without it, or if the request fails, the built-in defaults below show,
+   - Without it, or if the request fails, built-in defaults stay active
      so the page never goes blank.
 ------------------------------------------------------------------- */
 const PROJECT_ID = import.meta.env.VITE_SANITY_PROJECT_ID as string | undefined;
 const DATASET = (import.meta.env.VITE_SANITY_DATASET as string | undefined) || "production";
-const API_VERSION = "2026-07-01";
+const API_VERSION = (import.meta.env.VITE_SANITY_API_VERSION as string | undefined) || "2026-07-01";
 
-const cmsEnabled = !!PROJECT_ID && PROJECT_ID !== "YOUR_PROJECT_ID";
+export const cmsEnabled = !!PROJECT_ID && PROJECT_ID !== "YOUR_PROJECT_ID";
 
-async function sanityFetch<T>(query: string, signal?: AbortSignal): Promise<T | null> {
+export async function sanityFetch<T>(query: string, params?: Record<string, string>, signal?: AbortSignal): Promise<T | null> {
   if (!cmsEnabled) return null;
-  const url = `https://${PROJECT_ID}.apicdn.sanity.io/v${API_VERSION}/data/query/${DATASET}?query=${encodeURIComponent(query)}`;
+  let url = `https://${PROJECT_ID}.apicdn.sanity.io/v${API_VERSION}/data/query/${DATASET}?query=${encodeURIComponent(query)}`;
+  if (params) {
+    for (const [k, v] of Object.entries(params)) {
+      url += `&$${k}="${encodeURIComponent(v)}"`;
+    }
+  }
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`Sanity ${res.status}`);
   const json = (await res.json()) as { result: T };
@@ -24,7 +31,7 @@ async function sanityFetch<T>(query: string, signal?: AbortSignal): Promise<T | 
 
 /** Sanity CDN images: ask for a sensible width + modern format. */
 const optimise = (url: string, w = 1400) =>
-  url.includes("cdn.sanity.io") ? `${url}?w=${w}&auto=format&q=80` : url;
+  url && url.includes("cdn.sanity.io") ? `${url}?w=${w}&auto=format&q=80` : url;
 
 /* ---------------- Before / After section ---------------- */
 export type BAPhoto = { src: string; alt: string };
@@ -41,9 +48,7 @@ export type BAItem = {
 };
 export type BAData = { items: BAItem[] };
 
-/* Shown until the client adds items in Sanity (Impact → "Before & After").
-   NOTE: these two are placeholder photos from the same clean-up event —
-   replace them with a true before / after pair from the Studio. */
+/* Shown until items are added in Sanity (Impact → "Before & After"). */
 export const DEFAULT_BEFORE_AFTER: BAData = {
   items: [
     {
@@ -53,8 +58,8 @@ export const DEFAULT_BEFORE_AFTER: BAData = {
       description: "A community-led cleanup and awareness drive for a cleaner and healthier Khandwa.",
       descriptionHi: "एक स्वच्छ और स्वस्थ खंडवा के लिए समुदाय के नेतृत्व में सफाई और जागरूकता अभियान।",
       start: 50,
-      before: { src: "images/real-kund-2.webp", alt: "Rameshwar Kund before the cleanup" },
-      after: { src: "images/real-kund.webp", alt: "Rameshwar Kund after the cleanup" },
+      before: { src: "images/gallery/before-after-before.webp", alt: "Volunteers beside a heap of waste, before the cleanup" },
+      after: { src: "images/gallery/before-after-after.webp", alt: "The volunteer team on the cleaned ground, after the cleanup" },
     },
   ],
 };
@@ -82,7 +87,7 @@ type RawBA = {
 function mapBA(raw: RawBA): BAData | null {
   if (!raw || raw.visible === false) return raw && raw.visible === false ? { items: [] } : null;
   const items: BAItem[] = (raw.items ?? [])
-    .filter((i) => i.before?.url && i.after?.url) // an item needs both photos
+    .filter((i) => i.before?.url && i.after?.url)
     .map((i) => ({
       id: i._key,
       kicker: i.kicker || "",
@@ -98,7 +103,7 @@ function mapBA(raw: RawBA): BAData | null {
       before: { src: optimise(i.before!.url!), alt: i.before?.alt || "Before" },
       after: { src: optimise(i.after!.url!), alt: i.after?.alt || "After" },
     }));
-  return items.length ? { items } : null; // nothing usable → keep the defaults
+  return items.length ? { items } : null;
 }
 
 export function useBeforeAfter(): BAData {
@@ -106,13 +111,402 @@ export function useBeforeAfter(): BAData {
   useEffect(() => {
     if (!cmsEnabled) return;
     const ac = new AbortController();
-    sanityFetch<RawBA>(BA_QUERY, ac.signal)
+    sanityFetch<RawBA>(BA_QUERY, undefined, ac.signal)
       .then((raw) => {
         const mapped = mapBA(raw);
         if (mapped) setData(mapped);
       })
-      .catch(() => { /* offline / CORS not set yet → defaults stay */ });
+      .catch(() => {});
     return () => ac.abort();
   }, []);
   return data;
+}
+
+/* ========================= SITE SETTINGS (navbar / footer / logo / contact / social) ========================= */
+
+export type SocialLink = { platform: string; url: string; handle?: string };
+export type MarqueeItem = { src: string; alt?: string; label?: string; link?: string };
+export type SiteSettings = {
+  organisationName?: string;
+  logoUrl?: string;
+  logoAlt?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  footerDescription?: string;
+  socialLinks: SocialLink[];
+  homeMarqueeTitle?: string;
+  homeMarqueeImages: MarqueeItem[];
+  aboutMarqueeTitle?: string;
+  aboutMarqueeImages: MarqueeItem[];
+};
+
+const DEFAULT_SITE: SiteSettings = {
+  organisationName: "Empirical Shiksha Abhiyan",
+  phone: "7400845669",
+  email: "empiricalshikshaabhiyan@gmail.com",
+  socialLinks: [
+    { platform: "instagram", url: "https://www.instagram.com/empirical_institute/", handle: "@empirical_institute" },
+    { platform: "youtube", url: "https://www.youtube.com/@empiricalinstituteabhiyan", handle: "YouTube" },
+  ],
+  homeMarqueeImages: [],
+  aboutMarqueeImages: [],
+};
+
+const SITE_QUERY = `*[_type == "siteSettings" && _id == "site-settings"][0]{
+  organisationName,
+  "logoUrl": logo.asset->url,
+  "logoAlt": logo.alt,
+  phone, email, address, footerDescription,
+  socialLinks[]{platform, url, handle},
+  homeMarqueeTitle,
+  homeMarqueeImages[]{"src": image.asset->url, "alt": image.alt, label, link},
+  aboutMarqueeTitle,
+  aboutMarqueeImages[]{"src": image.asset->url, "alt": image.alt, label, link}
+}`;
+
+export function useSiteSettings(): SiteSettings {
+  const [data, setData] = useState<SiteSettings>(DEFAULT_SITE);
+  useEffect(() => {
+    if (!cmsEnabled) return;
+    const ac = new AbortController();
+    sanityFetch<any>(SITE_QUERY, undefined, ac.signal)
+      .then((raw) => {
+        if (!raw) return;
+        setData({
+          organisationName: raw.organisationName || DEFAULT_SITE.organisationName,
+          logoUrl: raw.logoUrl ? optimise(raw.logoUrl, 400) : undefined,
+          logoAlt: raw.logoAlt,
+          phone: raw.phone || DEFAULT_SITE.phone,
+          email: raw.email || DEFAULT_SITE.email,
+          address: raw.address,
+          footerDescription: raw.footerDescription,
+          socialLinks: Array.isArray(raw.socialLinks) && raw.socialLinks.length ? raw.socialLinks : DEFAULT_SITE.socialLinks,
+          homeMarqueeTitle: raw.homeMarqueeTitle,
+          homeMarqueeImages: (raw.homeMarqueeImages || []).filter((i: any) => i?.src).map((i: any) => ({
+            src: optimise(i.src, 800), alt: i.alt, label: i.label, link: i.link,
+          })),
+          aboutMarqueeTitle: raw.aboutMarqueeTitle,
+          aboutMarqueeImages: (raw.aboutMarqueeImages || []).filter((i: any) => i?.src).map((i: any) => ({
+            src: optimise(i.src, 800), alt: i.alt, label: i.label, link: i.link,
+          })),
+        });
+      })
+      .catch(() => {});
+    return () => ac.abort();
+  }, []);
+  return data;
+}
+
+/* ========================= OUR STARS — live volunteer + hours ledger =========================
+   Source of truth = volunteerHourEntry documents.
+   Leaderboard / ranks / progress recalculate automatically whenever hours change in Sanity.
+*/
+
+export type Milestone = { hrs: number; name: string; short: string; icon: string; color?: string };
+
+const VOLUNTEERS_QUERY = `*[_type == "volunteer" && active == true && showPublicly == true] | order(name asc){
+  _id, name, "slug": slug.current, role, category,
+  "photo": photo.asset->url,
+  bio, quote, targetHours,
+  publicImpact[]{label, value},
+  badges[]{name, icon},
+  joinedAt,
+  "totalHours": coalesce(math::sum(*[_type == "volunteerHourEntry" && volunteer._ref == ^._id].hours), 0),
+  "recentEntries": *[_type == "volunteerHourEntry" && volunteer._ref == ^._id] | order(date desc)[0...8]{
+    date, activityTitle, hours
+  }
+}`;
+
+const MILESTONES_QUERY = `*[_type == "milestoneSettings" && _id == "milestone-settings"][0]{
+  milestones[]{hours, name, shortName, description, icon, "badgeUrl": badgeImage.asset->url}
+}`;
+
+const CAT_COLORS: Record<string, { color: string; tint: string }> = {
+  Environment: { color: "#3A7D44", tint: "#E4EED8" },
+  Education: { color: "#2B459E", tint: "#E6EAF7" },
+  Community: { color: "#D8501F", tint: "#FBE6C8" },
+  "Mental Health": { color: "#7A4A8E", tint: "#F0E6F5" },
+};
+
+function initialsOf(name: string) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() || "").join("") || "?";
+}
+
+function mapVolunteer(raw: any): Star {
+  const cat = (raw.category || "Community") as Cat;
+  const palette = CAT_COLORS[cat] || CAT_COLORS.Community;
+  const total = typeof raw.totalHours === "number" ? raw.totalHours : 0;
+  const target = typeof raw.targetHours === "number" && raw.targetHours > 0 ? raw.targetHours : 400;
+  // Approximate monthly from total for the sparkline (CMS does not store monthly series)
+  const monthly = Array.from({ length: 11 }, (_, i) => Math.max(0, Math.round((total / 11) * (0.6 + (i / 10) * 0.8))));
+
+  return {
+    slug: raw.slug || raw._id,
+    name: raw.name || "Volunteer",
+    initials: initialsOf(raw.name || ""),
+    role: raw.role || "Volunteer",
+    roleIcon: cat === "Education" ? "cap" : cat === "Environment" ? "leaf" : cat === "Mental Health" ? "heart" : "broom",
+    cat,
+    photo: raw.photo ? optimise(raw.photo, 400) : undefined,
+    color: palette.color,
+    tint: palette.tint,
+    target,
+    monthly,
+    since: raw.joinedAt ? new Date(raw.joinedAt).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "",
+    years: "",
+    streak: 0,
+    longest: 0,
+    quote: raw.quote || "",
+    be: raw.bio || "",
+    achievements: (raw.badges || []).map((b: any) => ({ name: b.name || "", icon: b.icon || "star" })),
+    badges: (raw.badges || []).map((b: any) => ({ name: b.name || "", icon: b.icon || "star", color: palette.color })) as Badge[],
+    impact: (raw.publicImpact || []).map((p: any) => ({
+      icon: "star",
+      value: String(p.value || ""),
+      label: p.label || "",
+    })),
+    recent: (raw.recentEntries || []).map((e: any) => ({
+      title: e.activityTitle || "Activity",
+      icon: "leaf",
+      hrs: e.hours || 0,
+      date: e.date ? new Date(e.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "",
+    })),
+    // attach live total so hoursOf can prefer it
+    _liveHours: total,
+  } as Star & { _liveHours?: number };
+}
+
+export function liveHoursOf(s: Star): number {
+  const anyS = s as Star & { _liveHours?: number };
+  if (typeof anyS._liveHours === "number") return anyS._liveHours;
+  return staticHoursOf(s);
+}
+
+export function useStars(): { stars: Star[]; milestones: Milestone[]; loading: boolean; fromCms: boolean } {
+  const [stars, setStars] = useState<Star[]>(STATIC_STARS);
+  const [milestones, setMilestones] = useState<Milestone[]>(
+    STATIC_MILESTONES.map((m) => ({ hrs: m.hrs, name: m.name, short: m.short, icon: m.icon, color: m.color }))
+  );
+  const [loading, setLoading] = useState(cmsEnabled);
+  const [fromCms, setFromCms] = useState(false);
+
+  const load = useCallback(() => {
+    if (!cmsEnabled) return;
+    const ac = new AbortController();
+    Promise.all([
+      sanityFetch<any[]>(VOLUNTEERS_QUERY, undefined, ac.signal),
+      sanityFetch<any>(MILESTONES_QUERY, undefined, ac.signal),
+    ])
+      .then(([vols, ms]) => {
+        if (Array.isArray(vols) && vols.length > 0) {
+          setStars(vols.map(mapVolunteer));
+          setFromCms(true);
+        }
+        if (ms?.milestones?.length) {
+          setMilestones(
+            ms.milestones.map((m: any) => ({
+              hrs: m.hours || 0,
+              name: m.name || "",
+              short: m.shortName || m.name || "",
+              icon: m.icon || "star",
+            }))
+          );
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+    return () => ac.abort();
+  }, []);
+
+  useEffect(() => {
+    const cleanup = load();
+    // Optional light polling so leaderboard refreshes after bulk-hours without full reload
+    if (!cmsEnabled) return cleanup;
+    const id = window.setInterval(load, 90_000);
+    return () => {
+      cleanup?.();
+      clearInterval(id);
+    };
+  }, [load]);
+
+  return { stars, milestones, loading, fromCms };
+}
+
+/* ========================= REPORTS ========================= */
+
+export type CmsReport = {
+  id: string;
+  title: string;
+  financialYear: string;
+  date: string;
+  description: string;
+  kind: string;
+  fileUrl?: string;
+  coverUrl?: string;
+  published: boolean;
+};
+
+const REPORTS_QUERY = `*[_type == "report" && published == true] | order(reportDate desc){
+  _id, title, financialYear, reportDate, description,
+  "fileUrl": documentFile.asset->url,
+  "coverUrl": coverImage.asset->url,
+  published
+}`;
+
+export function useReports(): { reports: CmsReport[]; byYear: Record<string, CmsReport[]>; loading: boolean; fromCms: boolean } {
+  const [reports, setReports] = useState<CmsReport[]>([]);
+  const [loading, setLoading] = useState(cmsEnabled);
+  const [fromCms, setFromCms] = useState(false);
+
+  useEffect(() => {
+    if (!cmsEnabled) {
+      setLoading(false);
+      return;
+    }
+    const ac = new AbortController();
+    sanityFetch<any[]>(REPORTS_QUERY, undefined, ac.signal)
+      .then((raw) => {
+        if (!Array.isArray(raw) || !raw.length) return;
+        const mapped: CmsReport[] = raw.map((r) => ({
+          id: r._id,
+          title: r.title || "Report",
+          financialYear: r.financialYear || "Other",
+          date: r.reportDate
+            ? new Date(r.reportDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+            : "—",
+          description: r.description || "",
+          kind: "Report",
+          fileUrl: r.fileUrl || undefined,
+          coverUrl: r.coverUrl ? optimise(r.coverUrl, 600) : undefined,
+          published: !!r.published,
+        }));
+        setReports(mapped);
+        setFromCms(true);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+    return () => ac.abort();
+  }, []);
+
+  const byYear: Record<string, CmsReport[]> = {};
+  for (const r of reports) {
+    (byYear[r.financialYear] ||= []).push(r);
+  }
+
+  return { reports, byYear, loading, fromCms };
+}
+
+/* ========================= GALLERY ========================= */
+
+export type GalleryItem = {
+  id: string;
+  src: string;
+  alt?: string;
+  caption?: string;
+  category?: string;
+};
+
+const GALLERY_QUERY = `*[_type == "pageContent" && pageKey == "gallery" && published == true][0]{
+  sections[sectionType == "gallery" && visible != false]{
+    _key, heading,
+    "images": images[]{"url": asset->url, alt, caption}
+  }
+}`;
+
+export function useGalleryImages(): { items: GalleryItem[]; loading: boolean; fromCms: boolean } {
+  const [items, setItems] = useState<GalleryItem[]>([]);
+  const [loading, setLoading] = useState(cmsEnabled);
+  const [fromCms, setFromCms] = useState(false);
+
+  useEffect(() => {
+    if (!cmsEnabled) {
+      setLoading(false);
+      return;
+    }
+    const ac = new AbortController();
+    sanityFetch<any>(GALLERY_QUERY, undefined, ac.signal)
+      .then((raw) => {
+        if (!raw?.sections?.length) return;
+        const list: GalleryItem[] = [];
+        for (const sec of raw.sections) {
+          for (const img of sec.images || []) {
+            if (!img?.url) continue;
+            list.push({
+              id: `${sec._key}-${list.length}`,
+              src: optimise(img.url, 1200),
+              alt: img.alt,
+              caption: img.caption || sec.heading,
+              category: sec.heading,
+            });
+          }
+        }
+        if (list.length) {
+          setItems(list);
+          setFromCms(true);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+    return () => ac.abort();
+  }, []);
+
+  return { items, loading, fromCms };
+}
+
+/* ========================= INITIATIVES ========================= */
+
+export type CmsInitiative = {
+  id: string;
+  title: string;
+  slug: string;
+  shortDescription?: string;
+  heroUrl?: string;
+  gallery: { src: string; alt?: string }[];
+  active: boolean;
+};
+
+const INITIATIVES_QUERY = `*[_type == "initiative" && active == true] | order(title asc){
+  _id, title, "slug": slug.current, shortDescription,
+  "heroUrl": heroImage.asset->url,
+  "gallery": gallery[]{"src": asset->url, alt},
+  active
+}`;
+
+export function useInitiatives(): { initiatives: CmsInitiative[]; loading: boolean; fromCms: boolean } {
+  const [initiatives, setInitiatives] = useState<CmsInitiative[]>([]);
+  const [loading, setLoading] = useState(cmsEnabled);
+  const [fromCms, setFromCms] = useState(false);
+
+  useEffect(() => {
+    if (!cmsEnabled) {
+      setLoading(false);
+      return;
+    }
+    const ac = new AbortController();
+    sanityFetch<any[]>(INITIATIVES_QUERY, undefined, ac.signal)
+      .then((raw) => {
+        if (!Array.isArray(raw) || !raw.length) return;
+        setInitiatives(
+          raw.map((r) => ({
+            id: r._id,
+            title: r.title || "",
+            slug: r.slug || r._id,
+            shortDescription: r.shortDescription,
+            heroUrl: r.heroUrl ? optimise(r.heroUrl, 1200) : undefined,
+            gallery: (r.gallery || []).filter((g: any) => g?.src).map((g: any) => ({
+              src: optimise(g.src, 1000),
+              alt: g.alt,
+            })),
+            active: !!r.active,
+          }))
+        );
+        setFromCms(true);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+    return () => ac.abort();
+  }, []);
+
+  return { initiatives, loading, fromCms };
 }

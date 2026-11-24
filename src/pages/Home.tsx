@@ -3,7 +3,8 @@ import { AIcon } from "../icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AREAS, AreaIcon, Eyebrow, SectionHead, SunArc, Swoosh, type Page } from "../shared";
 import { CountUp } from "../ui";
-import { MEDIA, INSTAGRAM_REELS, YOUTUBE_VIDEOS, YT_CHANNEL, IG_PROFILE, IG_HANDLE } from "../data";
+import ReelsCarousel from "../ReelsCarousel";
+import { MEDIA, YOUTUBE_VIDEOS, YT_CHANNEL, IG_PROFILE, IG_HANDLE } from "../data";
 import { AboutHills, Books, CardWave, CellDoodle, CloudDoodle, Diya, HeartShape, HeroHills, Leaf, LeafBranch, Pin, RayDashes, Skyline, SoftClouds, Sprout } from "../decor";
 
 export function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
@@ -79,10 +80,10 @@ const HERO_AREAS = [
 ];
 
 const WORK_SLIDES = [
-  { label: "Cleanliness Drive", hi: "स्वच्छता अभियान", icon: "broom", color: "#2E9E45", img: "images/clean-group-1.webp" },
+  { label: "Cleanliness Drive", hi: "स्वच्छता अभियान", icon: "broom", color: "#2E9E45", img: "images/real-kund-2.webp" },
   { label: "Education Activity", hi: "शैक्षणिक गतिविधि", icon: "cap", color: "#2B459E", img: "images/group-banner.webp" },
   { label: "Plantation Drive", hi: "पौधारोपण अभियान", icon: "sprout", color: "#2E9E45", img: "images/real-plant.webp" },
-  { label: "Community Outreach", hi: "समुदाय से जुड़ाव", icon: "users", color: "#2B459E", img: "images/init-rally.webp" },
+  { label: "Community Outreach", hi: "समुदाय से जुड़ाव", icon: "users", color: "#2B459E", img: "images/init-rally-photo.webp" },
   { label: "Awareness Rally", hi: "जागरूकता रैली", icon: "heart", color: "#2E9E45", img: "images/real-group.webp" },
   { label: "Kund Cleanup", hi: "कुंड की सफाई", icon: "recycle", color: "#F5A524", img: "images/real-kund.webp" },
 ] as const;
@@ -164,31 +165,9 @@ function PhotoStrip({ go }: { go: (p: Page) => void }) {
 
 /* ---------- Social Impact: Instagram Reels + YouTube ---------- */
 function SocialImpact() {
-  const igTrackRef = useRef<HTMLDivElement>(null);
   const ytTrackRef = useRef<HTMLDivElement>(null);
-  const igX = useRef(0);
   const ytX = useRef(0);
-  const [igPaused, setIgPaused] = useState(false);
   const [ytPaused, setYtPaused] = useState(false);
-
-  // Instagram auto-scroll
-  useEffect(() => {
-    const track = igTrackRef.current;
-    if (!track) return;
-    let raf = 0;
-    const speed = 0.45;
-    const tick = () => {
-      if (!igPaused) {
-        igX.current -= speed;
-        const half = track.scrollWidth / 2;
-        if (Math.abs(igX.current) >= half) igX.current = 0;
-        track.style.transform = `translate3d(${igX.current}px,0,0)`;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [igPaused]);
 
   // YouTube auto-scroll
   useEffect(() => {
@@ -209,18 +188,6 @@ function SocialImpact() {
     return () => cancelAnimationFrame(raf);
   }, [ytPaused]);
 
-  const stepIg = (dir: 1 | -1) => {
-    const track = igTrackRef.current;
-    if (!track) return;
-    const card = track.querySelector("a");
-    const step = (card ? card.getBoundingClientRect().width : 160) + 16;
-    igX.current -= dir * step;
-    const half = track.scrollWidth / 2;
-    if (igX.current > 0) igX.current = -(half - step);
-    if (Math.abs(igX.current) >= half) igX.current = 0;
-    track.style.transform = `translate3d(${igX.current}px,0,0)`;
-  };
-
   const stepYt = (dir: 1 | -1) => {
     const track = ytTrackRef.current;
     if (!track) return;
@@ -233,7 +200,6 @@ function SocialImpact() {
     track.style.transform = `translate3d(${ytX.current}px,0,0)`;
   };
 
-  const reels = [...INSTAGRAM_REELS, ...INSTAGRAM_REELS];
   const videos = [...YOUTUBE_VIDEOS, ...YOUTUBE_VIDEOS];
 
   return (
@@ -293,59 +259,9 @@ function SocialImpact() {
               </div>
             </div>
 
-            {/* Reels strip */}
-            <div
-              className="relative flex-1 bg-[#2B459E] overflow-hidden py-5 sm:py-6"
-              onMouseEnter={() => setIgPaused(true)}
-              onMouseLeave={() => setIgPaused(false)}
-            >
-              <div className="absolute inset-y-0 left-0 w-8 sm:w-12 bg-gradient-to-r from-[#2B459E] to-transparent z-10 pointer-events-none" />
-              <div className="absolute inset-y-0 right-0 w-8 sm:w-12 bg-gradient-to-l from-[#1F2A44] to-transparent z-10 pointer-events-none" />
-              <div className="overflow-hidden px-2">
-                <div ref={igTrackRef} className="flex gap-3 sm:gap-4 w-max will-change-transform">
-                  {reels.map((reel, i) => (
-                    <a
-                      key={`${reel.id}-${i}`}
-                      href={reel.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group relative w-[140px] sm:w-[160px] md:w-[172px] shrink-0 rounded-2xl overflow-hidden shadow-lg ring-1 ring-white/10 hover:ring-white/30 transition"
-                    >
-                      <div className="aspect-[9/14] relative">
-                        <img src={reel.img} alt={reel.title} className="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-[1.04]" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/20" />
-                        <div className="absolute top-2.5 left-2.5 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/45 backdrop-blur-sm text-white text-[11px] font-semibold">
-                          <svg viewBox="0 0 24 24" className="w-3 h-3" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-                          {reel.views}
-                        </div>
-                        <div className="absolute bottom-0 inset-x-0 p-2.5">
-                          <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold text-white mb-1.5" style={{ background: reel.badgeColor }}>
-                            <Bi en={reel.tag} hi={({ "Eklavya Batch": "एकलव्य बैच", "Swachhta Drive": "स्वच्छता अभियान", "Mental Health": "मानसिक स्वास्थ्य", "Environment": "पर्यावरण", "Awareness Session": "जागरूकता सत्र" } as Record<string, string>)[reel.tag] || reel.tag} />
-                          </span>
-                          <div className="text-white text-[12px] sm:text-[13px] font-bold leading-tight drop-shadow"><Bi en={reel.title} hi={({ "Learning With Joy": "खुशी के साथ सीखना", "A Cleaner Khandwa": "स्वच्छ खंडवा", "Happy & Confident Minds": "खुशहाल और आत्मविश्वासी मन", "More Green Spaces": "अधिक हरित क्षेत्र", "Mental Health for Students": "विद्यार्थियों का मानसिक स्वास्थ्य" } as Record<string, string>)[reel.title] || reel.title} /></div>
-                        </div>
-                      </div>
-                    </a>
-                  ))}
-                </div>
-              </div>
-              {/* Clickable arrows */}
-              <button
-                type="button"
-                onClick={() => stepIg(-1)}
-                className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 backdrop-blur grid place-items-center text-white transition shadow"
-                aria-label="Previous reels"
-              >
-                <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M15 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </button>
-              <button
-                type="button"
-                onClick={() => stepIg(1)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 backdrop-blur grid place-items-center text-white transition shadow"
-                aria-label="Next reels"
-              >
-                <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </button>
+            {/* Reels strip — rolling Instagram embeds (touch-swipe, tap to play) */}
+            <div className="relative min-w-0 flex-1 bg-[#2B459E] overflow-hidden">
+              <ReelsCarousel page="home" tone="dark" bare />
             </div>
           </div>
         </div>
@@ -484,11 +400,11 @@ function SocialImpact() {
 
 /* ---------- Our Journey: 3 milestone cards on one rising path + impact strip ---------- */
 const JOURNEY = [
-  { when: "2021", color: "#2E9E45", from: "#2E9E45", to: "#F5A524", pct: 20, ring: "Initiation", ringHi: "शुरुआत", title: "Education work begins", titleHi: "शिक्षा की पहल शुरू", img: "images/shiksha.webp", lift: "md:mt-24",
+  { when: "2021", color: "#2E9E45", from: "#2E9E45", to: "#F5A524", pct: 20, ring: "Initiation", ringHi: "शुरुआत", title: "Education work begins", titleHi: "शिक्षा की पहल शुरू", img: "images/real-rally.webp", lift: "md:mt-24",
     bg: "linear-gradient(180deg,#FFFFFF 0%,#F1F9E8 100%)", ys: 90, ye: 32,
     text: "After the lockdown, our founders began teaching a small group of students in Khandwa, laying the foundation of the Eklavya Batch.", textHi: "लॉकडाउन के बाद हमारे संस्थापकों ने खंडवा में कुछ विद्यार्थियों को पढ़ाना शुरू किया। इसी प्रयास से एकलव्य बैच की नींव रखी गई।",
     stats: [["users", "10", "Students", "विद्यार्थी"], ["book", "1", "Learning Group", "अध्ययन समूह"]] },
-  { when: "2 Oct 2024", color: "#F5A524", from: "#F5A524", to: "#2E9E45", pct: 60, ring: "Expansion", ringHi: "विस्तार", title: "Education + Cleanliness", titleHi: "शिक्षा के साथ स्वच्छता", img: "images/swachhata.webp", lift: "md:mt-10",
+  { when: "2 Oct 2024", color: "#F5A524", from: "#F5A524", to: "#2E9E45", pct: 60, ring: "Expansion", ringHi: "विस्तार", title: "Education + Cleanliness", titleHi: "शिक्षा के साथ स्वच्छता", img: "images/real-kund.webp", lift: "md:mt-10",
     bg: "linear-gradient(180deg,#FFFFFF 0%,#FFEFD2 100%)", ys: 88, ye: 40,
     text: "On Gandhi Jayanti, we expanded our mission by combining education with cleanliness drives across Khandwa, starting at Rameshwar Kund.", textHi: "गांधी जयंती पर हमने शिक्षा के साथ स्वच्छता अभियानों को जोड़कर अपने काम का विस्तार किया। इसकी शुरुआत खंडवा के रामेश्वर कुंड से हुई।",
     stats: [["recycle", "12", "Drives", "अभियान"], ["users", "150+", "Volunteers", "स्वयंसेवक"], ["trash", "420 kg", "Waste Collected", "कचरा एकत्र किया"]] },
@@ -763,24 +679,24 @@ export default function Home({ go }: { go: (p: Page) => void }) {
               {/* big round photo */}
               <div className="absolute aspect-square rounded-full overflow-hidden border-[5px] sm:border-[7px] border-white bg-white shadow-[0_18px_36px_-14px_rgba(31,42,68,.45)]"
                 style={{ left: 0, top: "4%", width: "70%", zIndex: 1 }}>
-                <SwapPhoto images={["images/group-banner.webp", "images/clean-group-2.webp", "images/real-group.webp"]} alt="Students learning together" />
+                <SwapPhoto images={["images/group-banner.webp", "images/real-group.webp", "images/gallery/photo-01.webp", "images/gallery/photo-02.webp", "images/gallery/photo-05.webp"]} alt="Students learning together" />
               </div>
               {/* overlapping circle cluster on the right */}
               <div className="absolute aspect-square rounded-full overflow-hidden border-[5px] sm:border-[7px] border-white bg-white shadow-[0_16px_32px_-14px_rgba(31,42,68,.45)]"
                 style={{ left: "64%", top: 0, width: "16%", zIndex: 4 }}>
-                <SwapPhoto images={["images/init-rally.webp", "images/init-rally.webp", "images/real-rally.webp"]} alt="Well-being awareness session" />
+                <SwapPhoto images={["images/init-rally-photo.webp", "images/gallery/photo-41.webp", "images/gallery/photo-42.webp", "images/gallery/photo-44.webp"]} alt="Well-being awareness session" />
               </div>
               <div className="absolute aspect-square rounded-full overflow-hidden border-[5px] sm:border-[7px] border-white bg-white shadow-[0_16px_32px_-14px_rgba(31,42,68,.45)]"
                 style={{ left: "74%", top: "6%", width: "25%", zIndex: 3 }}>
-                <SwapPhoto images={["images/team-gloves.webp", "images/clean-group-1.webp", "images/real-group.webp"]} alt="Volunteers of Empirical Shiksha Abhiyan" />
+                <SwapPhoto images={["images/group-banner.webp", "images/real-group.webp", "images/clean-group-2.webp"]} alt="Volunteers of Empirical Shiksha Abhiyan" />
               </div>
               <div className="absolute aspect-square rounded-full overflow-hidden border-[5px] sm:border-[7px] border-white bg-white shadow-[0_16px_32px_-14px_rgba(31,42,68,.45)]"
                 style={{ left: "62%", top: "34%", width: "24%", zIndex: 5 }}>
-                <SwapPhoto images={["images/clean-group-1.webp", "images/real-kund.webp", "images/real-kund-2.webp"]} alt="Cleanliness drive at a kund" />
+                <SwapPhoto images={["images/real-kund-2.webp", "images/real-kund.webp", "images/gallery/photo-14.webp"]} alt="Cleanliness drive at a kund" />
               </div>
               <div className="absolute aspect-square rounded-full overflow-hidden border-[5px] sm:border-[7px] border-white bg-white shadow-[0_16px_32px_-14px_rgba(31,42,68,.45)]"
                 style={{ left: "74%", top: "57%", width: "25%", zIndex: 4 }}>
-                <SwapPhoto images={["images/init-environment.webp", "images/real-plant.webp", "images/paryavaran.webp"]} alt="Planting saplings in Khandwa" />
+                <SwapPhoto images={["images/real-plant.webp", "images/gallery/photo-06.webp", "images/gallery/photo-45.webp"]} alt="Planting saplings in Khandwa" />
               </div>
             </div>
           </div>
@@ -835,7 +751,7 @@ export default function Home({ go }: { go: (p: Page) => void }) {
             </h2>
             <Swoosh className="h-2.5 w-28 mt-2.5" />
             <p className="mt-4 text-[17px] leading-relaxed text-slate-600 max-w-xl">
-              <Bi en="We are a community-driven initiative in Khandwa working where education, cleanliness, environment and health meet. Founded by Rahul Geete and Jayram Malakar and powered by" hi="हम खंडवा में समुदाय के साथ मिलकर शिक्षा, स्वच्छता, पर्यावरण और स्वास्थ्य के क्षेत्र में काम करने वाली एक जन-पहल हैं। राहुल गीते और जयराम मलाकर द्वारा शुरू की गई इस पहल में" /> <span className="notranslate" translate="no"><Counter to={60} suffix="+" /></span> <Bi en="volunteers, we learn together and serve together." hi="से अधिक स्वयंसेवक जुड़े हैं। हम साथ सीखते हैं और मिलकर समाज की सेवा करते हैं।" />
+              <Bi en="We are a community-driven initiative in Khandwa working where education, cleanliness, environment and health meet. Founded by Rahul Geete, with Jayram Malakar as Co-Founder, and powered by" hi="हम खंडवा में समुदाय के साथ मिलकर शिक्षा, स्वच्छता, पर्यावरण और स्वास्थ्य के क्षेत्र में काम करने वाली एक जन-पहल हैं। राहुल गीते (संस्थापक) और जयराम मालाकार (सह-संस्थापक) द्वारा शुरू की गई इस पहल में" /> <span className="notranslate" translate="no"><Counter to={60} suffix="+" /></span> <Bi en="volunteers, we learn together and serve together." hi="से अधिक स्वयंसेवक जुड़े हैं। हम साथ सीखते हैं और मिलकर समाज की सेवा करते हैं।" />
             </p>
             <div className="relative mt-7 inline-block">
               <button onClick={() => go("about")} className="press inline-flex items-center gap-2 h-12 px-6 rounded-full bg-royal text-white font-bold hover:bg-flame transition">
@@ -880,7 +796,7 @@ export default function Home({ go }: { go: (p: Page) => void }) {
               </div>
               {/* big round photo */}
               <div className="absolute left-0 bottom-0 w-[68%] aspect-square rounded-full bg-white p-[7px] shadow-xl ring-1 ring-orange-200/80 z-0">
-                <SwapPhoto images={["images/init-environment.webp", "images/real-plant.webp", "images/paryavaran.webp"]} alt="Volunteers planting saplings in Khandwa" className="rounded-full" />
+                <SwapPhoto images={["images/real-plant.webp", "images/gallery/photo-06.webp", "images/gallery/photo-45.webp"]} alt="Volunteers planting saplings in Khandwa" className="rounded-full" />
               </div>
               {/* top-right photo, overlapping the circle */}
               <div className="float-a absolute right-0 top-0 w-[46%] aspect-[4/3] rotate-[4deg] rounded-[18px] overflow-hidden ring-[6px] ring-white shadow-xl z-10">
@@ -888,7 +804,7 @@ export default function Home({ go }: { go: (p: Page) => void }) {
               </div>
               {/* bottom-right photo, overlapping the circle */}
               <div className="float-b absolute right-0 bottom-[2%] w-[43%] aspect-[4/3] -rotate-[3deg] rounded-[18px] overflow-hidden ring-[6px] ring-white shadow-xl z-20">
-                <img src="images/clean-group-1.webp" alt="Cleanliness drive" className="w-full h-full object-cover" />
+                <img src="images/real-kund-2.webp" alt="Cleanliness drive at Rameshwar Kund" className="w-full h-full object-cover" />
               </div>
             </div>
           </div>
@@ -962,7 +878,7 @@ export default function Home({ go }: { go: (p: Page) => void }) {
               className="group relative w-full aspect-[4/3] sm:aspect-[5/3.5] rounded-[20px] md:rounded-[28px] overflow-hidden shadow-lg ring-1 ring-black/5"
             >
               <img
-                src="images/clean-group-1.webp"
+                src="images/real-kund-2.webp"
                 alt="Cleaning drive at Rameshwar Kund"
                 className="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-[1.03]"
               />
@@ -982,6 +898,7 @@ export default function Home({ go }: { go: (p: Page) => void }) {
               {[
                 {
                   img: "images/group-banner.webp",
+                  images: ["images/group-banner.webp", "images/real-group.webp", "images/gallery/photo-01.webp", "images/gallery/photo-02.webp", "images/gallery/photo-05.webp"],
                   label: "Education",
                   color: "#3A7D44",
                   bg: "#E4EED8",
@@ -992,7 +909,8 @@ export default function Home({ go }: { go: (p: Page) => void }) {
                   ),
                 },
                 {
-                  img: "images/init-environment.webp",
+                  img: "images/real-plant.webp",
+                  images: ["images/real-plant.webp", "images/gallery/photo-04.webp", "images/gallery/photo-06.webp", "images/gallery/photo-14.webp"],
                   label: "Environment",
                   color: "#3A7D44",
                   bg: "#E4EED8",
@@ -1003,7 +921,8 @@ export default function Home({ go }: { go: (p: Page) => void }) {
                   ),
                 },
                 {
-                  img: "images/init-rally.webp",
+                  img: "images/init-rally-photo.webp",
+                  images: ["images/init-rally-photo.webp", "images/gallery/photo-41.webp", "images/gallery/photo-42.webp", "images/gallery/photo-44.webp", "images/gallery/photo-46.webp"],
                   label: "Awareness",
                   color: "#2B459E",
                   bg: "#FBF3E4",
@@ -1014,7 +933,8 @@ export default function Home({ go }: { go: (p: Page) => void }) {
                   ),
                 },
                 {
-                  img: "images/clean-group-2.webp",
+                  img: "images/real-kund-2.webp",
+                  images: ["images/real-kund-2.webp", "images/real-kund.webp", "images/gallery/photo-17.webp", "images/gallery/photo-28.webp", "images/gallery/photo-30.webp"],
                   label: "Clog Run",
                   color: "#2B459E",
                   bg: "#FBF3E4",
@@ -1032,7 +952,7 @@ export default function Home({ go }: { go: (p: Page) => void }) {
                 >
                   <div className="relative w-full aspect-square rounded-full overflow-hidden shadow-md ring-[3px] sm:ring-4 ring-white transition duration-300 group-hover:shadow-lg group-hover:scale-[1.03]">
                     <SwapPhoto
-                      images={[item.img, "images/real-group.webp", "images/clean-group-2.webp", "images/real-rally.webp"]}
+                      images={item.images}
                       alt={item.label}
                     />
                   </div>

@@ -7,6 +7,7 @@ import {ChartUpwardIcon} from '@sanity/icons/ChartUpward'
 import {DocumentIcon} from '@sanity/icons/Document'
 import {CogIcon} from '@sanity/icons/Cog'
 import {ComposeIcon} from '@sanity/icons/Compose'
+import {PlayIcon} from '@sanity/icons'
 
 const pageItems = [
   ['home', 'Home Page'], ['about', 'About Us'], ['initiatives', 'Our Initiatives'],
@@ -14,26 +15,41 @@ const pageItems = [
   ['stars', 'Our Stars'], ['contact', 'Contact Us'], ['reports', 'Reports'],
 ] as const
 
-export const deskStructure: StructureResolver = (S) =>
-  S.list()
+const withVideo = new Set(['home', 'gallery', 'success', 'initiatives'])
+
+export const deskStructure: StructureResolver = (S) => {
+  const reelsDoc = () => S.document().schemaType('reelsSection').documentId('reels-section').title('Instagram Reels')
+
+  return S.list()
     .title('Empirical Website Manager')
     .items([
+      // Pages → page name → its parts (content & sections, video section, initiative pages)
       S.listItem().title('Website Pages').icon(HomeIcon).child(
         S.list().title('Choose a page').items(
           pageItems.map(([key, title]) =>
             S.listItem().title(title).child(
-              S.document().schemaType('pageContent').documentId(`page-${key}`).title(title)
+              S.list().title(title).items([
+                S.listItem().title('Page content & sections').icon(ComposeIcon).child(
+                  S.document().schemaType('pageContent').documentId(`page-${key}`).title(title)
+                ),
+                ...(withVideo.has(key)
+                  ? [S.listItem().title('Video section (Instagram reels)').icon(PlayIcon).child(reelsDoc())]
+                  : []),
+                ...(key === 'initiatives'
+                  ? [S.listItem().title('Initiative pages: Education, Cleanliness, Environment, Mental Health').icon(ImagesIcon).child(S.documentTypeList('initiative').title('Initiative pages'))]
+                  : []),
+              ])
             )
           )
         )
       ),
+      S.listItem().title('Instagram Reels (all pages)').icon(PlayIcon).child(reelsDoc()),
       S.listItem().title('Before & After (Impact page)').icon(ComposeIcon).child(
         S.document().schemaType('beforeAfterSection').documentId('before-after-section').title('Before & After')
       ),
       S.listItem().title('Website-wide Settings').icon(CogIcon).child(
         S.document().schemaType('siteSettings').documentId('site-settings')
       ),
-      S.listItem().title('Initiatives').icon(ImagesIcon).child(S.documentTypeList('initiative').title('Initiatives')),
       S.listItem().title('Financial Reports').icon(DocumentIcon).child(S.documentTypeList('report').title('Reports')),
       S.divider(),
       S.listItem().title('Students & Volunteers').icon(UsersIcon).child(S.documentTypeList('volunteer').title('Students & Volunteers').defaultOrdering([{field: 'name', direction: 'asc'}])),
@@ -43,3 +59,4 @@ export const deskStructure: StructureResolver = (S) =>
         S.document().schemaType('milestoneSettings').documentId('milestone-settings')
       ),
     ])
+}

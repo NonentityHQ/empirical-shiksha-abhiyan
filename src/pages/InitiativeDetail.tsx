@@ -5,6 +5,8 @@ import { Bi } from "../lang";
 import HeroVisual from "./HeroVisual";
 import { CountUp } from "../ui";
 import Art from "./Art";
+import ReelsCarousel from "../ReelsCarousel";
+import type { ReelPage } from "../reels";
 
 const NAVY = "#1F2A44";
 const ORANGE = "#EE9B13";
@@ -54,10 +56,10 @@ const swachhImpact = (blue: boolean): Stat[] => [
   { v: "5+", l: "Schools Engaged", icon: "school", c: blue ? BLUE : GREEN },
 ];
 const swachhGallery = [
-  { t: "Cleanliness Drive", img: "images/swachhata.webp", tags: ["Drives"], pos: "center 40%" },
-  { t: "Awareness Campaign", img: "images/group-banner.webp", tags: ["Awareness"] },
+  { t: "Kund Cleanup Drive", img: "images/gallery/photo-09.webp", tags: ["Drives"], pos: "center 55%" },
+  { t: "Awareness Rally", img: "images/gallery/photo-44.webp", tags: ["Awareness"] },
   { t: "Rameshwar Kund Cleanup", img: "images/real-kund.webp", tags: ["Community", "Drives"] },
-  { t: "Community Cleaning", img: "images/clogrun.webp", tags: ["Community"] },
+  { t: "Street Cleanup", img: "images/gallery/photo-28.webp", tags: ["Community"] },
   { t: "Students & Volunteers", img: "images/real-group.webp", tags: ["Schools", "Awareness"] },
 ];
 const swachhFilters = [{ l: "All" }, { l: "Drives", icon: "broom" }, { l: "Awareness", icon: "users" }, { l: "Community", icon: "pin" }, { l: "Schools", icon: "school" }];
@@ -67,7 +69,7 @@ const swachhata = (blue: boolean): Pg => ({
   title: "Swachhata", titleColor: blue ? NAVY : "#17605C", titleIcon: "broom", titleIconColor: blue ? BLUE : GREEN,
   sub: "Clean Surroundings, Healthy Communities", subLine: blue ? ORANGE : "#3A7D44",
   intro: "A community-driven initiative to create cleaner schools, public spaces and neighbourhoods through awareness, participation and action.",
-  heroImage: "images/swachhata.webp", pos: "center 40%", shape: "bow",
+  heroImage: "images/real-kund.webp", pos: "center 45%", shape: "bow",
   swoosh: blue ? ORANGE : "#3A7D44", swoosh2: blue ? BLUE : "#3A7D44",
   heroBg: blue ? "#F9E8C9" : "#E6EFD6",
   stats: swachhStats(blue), focusKicker: "OUR FOCUS AREAS", focusTitle: ["How We Drive ", "Cleanliness"], focusHl: blue ? ORANGE : GREEN, focus: swachhFocus(blue),
@@ -83,7 +85,7 @@ const PAGES: Record<string, Pg> = {
     title: "Shiksha", titleColor: NAVY, titleIcon: "book", titleIconColor: BLUE,
     sub: "Education for Equal Opportunities", subLine: ORANGE,
     intro: "Bridging learning gaps, supporting underprivileged students, and creating a stronger educational foundation for every child.",
-    heroImage: "images/shiksha.webp", pos: "center 48%", shape: "curve", swoosh: ORANGE, swoosh2: BLUE,
+    heroImage: "images/group-banner.webp", pos: "center 60%", shape: "curve", swoosh: ORANGE, swoosh2: BLUE,
     heroBg: "#F9E8C9",
     stats: [
       { v: "80+", l: "Students Supported", icon: "users", c: BLUE }, { v: "100+", l: "Learning Sessions", icon: "book", c: BLUE },
@@ -91,13 +93,15 @@ const PAGES: Record<string, Pg> = {
     ],
     focusKicker: "OUR FOCUS AREAS", focusTitle: ["How We Support ", "Education"], focusHl: ORANGE, focus: shikshaFocus,
     galleryKicker: "OUR WORK IN ACTION", galleryTitle: "A Glimpse of Our Shiksha Initiatives",
-    filters: [{ l: "All" }, { l: "Classes", icon: "laptop" }, { l: "Workshops", icon: "users" }, { l: "Events", icon: "calendar" }, { l: "Resources", icon: "book" }],
+    filters: [{ l: "All" }, { l: "Events", icon: "calendar" }, { l: "Awareness", icon: "users" }],
     gallery: [
-      { t: "Learning Session", img: "images/shiksha.webp", tags: ["Classes"], pos: "center 40%" },
-      { t: "Eklavya Batch & Team", img: "images/group-banner.webp", tags: ["Events"] },
-      { t: "Students Learning Together", img: "images/real-group.webp", tags: ["Workshops", "Events"] },
-      { t: "Volunteer-led Learning", img: "images/volunteers.webp", tags: ["Classes", "Workshops"] },
-      { t: "Study Support Drive", img: "images/group-banner.webp", tags: ["Resources"] },
+      { t: "Shiksha Abhiyan Team", img: "images/gallery/photo-01.webp", tags: ["Events"], pos: "center 48%" },
+      { t: "Students and Volunteers with the Team", img: "images/gallery/photo-02.webp", tags: ["Events"], pos: "center 48%" },
+      { t: "Education Initiative Group Photo", img: "images/gallery/photo-03.webp", tags: ["Events"], pos: "center 48%" },
+      { t: "Volunteers and Students Together", img: "images/gallery/photo-05.webp", tags: ["Events"], pos: "center 48%" },
+      { t: "Education and Cleanliness Rally", img: "images/gallery/photo-41.webp", tags: ["Awareness", "Events"], pos: "center 22%" },
+      { t: "Community Awareness Rally", img: "images/gallery/photo-42.webp", tags: ["Awareness"], pos: "center 22%" },
+      { t: "Awareness Rally through Khandwa", img: "images/gallery/photo-44.webp", tags: ["Awareness"], pos: "center 22%" },
     ],
     captions: true, capIcon: "book", main: BLUE,
     impactTitle: "Our Impact So Far", impactSub: "Small efforts, a big difference in students’ learning and confidence.", impactIcon: "trophy", impactBg: "#FBF3E4",
@@ -114,7 +118,7 @@ const PAGES: Record<string, Pg> = {
     title: "Paryavaran", titleColor: "#17605C", titleIcon: "sprout", titleIconColor: GREEN,
     sub: "A Greener and Healthier Tomorrow", subLine: "#3A7D44",
     intro: "Spreading awareness, planting trees and promoting sustainable habits for a cleaner, healthier and more balanced environment.",
-    heroImage: "images/paryavaran.webp", pos: "center 45%", shape: "bow", swoosh: "#3A7D44", swoosh2: "#3A7D44",
+    heroImage: "images/real-plant.webp", pos: "center 60%", shape: "bow", swoosh: "#3A7D44", swoosh2: "#3A7D44",
     heroBg: "#E6EFD6",
     stats: [
       { v: "Green", l: "Community initiatives", icon: "sprout", c: GREEN }, { v: "Local", l: "Environmental action", icon: "users", c: GREEN },
@@ -130,7 +134,7 @@ const PAGES: Record<string, Pg> = {
     galleryKicker: "OUR WORK IN ACTION", galleryTitle: "A Glimpse of Our Paryavaran Initiatives",
     filters: [{ l: "All" }, { l: "Plantation", icon: "sprout" }, { l: "Awareness", icon: "users" }, { l: "Community", icon: "pin" }],
     gallery: [
-      { t: "Plantation Activity", img: "images/paryavaran.webp", tags: ["Plantation"] },
+      { t: "Plantation Activity", img: "images/gallery/photo-06.webp", tags: ["Plantation"] },
       { t: "Saplings and Green Spaces", img: "images/real-plant.webp", tags: ["Plantation"] },
       { t: "Awareness Rally", img: "images/init-rally-photo.webp", tags: ["Awareness"] },
       { t: "Community Awareness", img: "images/real-group.webp", tags: ["Community", "Awareness"] },
@@ -150,7 +154,7 @@ const PAGES: Record<string, Pg> = {
     title: "Mental Health", titleColor: "#17605C", titleIcon: "brain", titleIconColor: "#1A7F78",
     sub: "Healthy Minds, Brighter Futures", subLine: ORANGE,
     intro: "Creating awareness, reducing stigma, and supporting the mental well-being of students and youth in our community.",
-    heroImage: "images/swasthya.webp", pos: "center 38%", shape: "curve", swoosh: "#1A7F78", swoosh2: ORANGE,
+    heroImage: "images/init-rally-photo.webp", pos: "center 40%", shape: "curve", swoosh: "#1A7F78", swoosh2: ORANGE,
     heroBg: "#DCEBE4",
     stats: [
       { v: "10+", l: "Awareness Sessions", icon: "users", c: BLUE }, { v: "500+", l: "Students Reached", icon: "users", c: ORANGE },
@@ -164,13 +168,11 @@ const PAGES: Record<string, Pg> = {
       { icon: "heart", title: "Healthy Habits", text: "Building a balanced lifestyle with good sleep, focus, and digital well-being.", c: "#1A7F78", bg: "#DDEDE7" },
     ],
     galleryTitle: "Activity Gallery",
-    filters: [{ l: "All" }, { l: "Awareness" }, { l: "Workshops" }, { l: "Discussions" }, { l: "Activities" }],
+    filters: [{ l: "All" }, { l: "Awareness" }, { l: "Activities" }],
     gallery: [
-      { t: "Mental Health Awareness Session", img: "images/swasthya.webp", tags: ["Awareness", "Workshops"], pos: "center 40%" },
-      { t: "Group Discussion", img: "images/volunteers.webp", tags: ["Discussions"] },
       { t: "Awareness Through Action", img: "images/init-rally-photo.webp", tags: ["Activities", "Awareness"] },
-      { t: "Mental Health Awareness Drive", img: "images/real-group.webp", tags: ["Awareness", "Activities"] },
-      { t: "Student Workshop", img: "images/group-banner.webp", tags: ["Workshops", "Discussions"] },
+      { t: "Awareness Rally", img: "images/gallery/photo-46.webp", tags: ["Awareness", "Activities"] },
+      { t: "Volunteer Team", img: "images/real-group.webp", tags: ["Awareness", "Activities"] },
     ],
     captions: false, capIcon: "heart", main: "#1F2A44",
     impactTitle: "Our Impact", impactSub: "Small steps towards a mentally healthier and more confident generation.", impactIcon: "", impactBg: "#FBF3E4",
@@ -197,7 +199,7 @@ export default function InitiativeDetail({ id, goBack }: { id: string; goBack: (
   return (
     <div className="bg-white">
       {/* ===== Hero ===== */}
-      <section data-parallax className={`hero-x relative overflow-hidden pb-14 lg:pb-14`} style={{ background: pg.heroBg }}>
+      <section data-parallax className={`hero-x relative overflow-hidden pb-14 lg:pb-14 ${m ? "hero-x-mental" : ""}`} style={{ background: pg.heroBg }}>
         <svg className="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden>
           <path d="M0 100V58C150 18 290 78 470 52S760 6 960 40 1280 70 1440 36V100z" fill={pg.shape === "blob" ? "#DDEDE7" : pg.swoosh === ORANGE ? "#F6EAD3" : "#E4EED8"} opacity=".55" />
           <path d="M0 100V78C170 50 330 94 520 72S820 40 1010 64 1300 90 1440 62V100z" fill={pg.shape === "blob" ? "#9CCFC5" : pg.swoosh === ORANGE ? "#F6EAD3" : "#E4EED8"} opacity=".45" />
@@ -251,7 +253,7 @@ export default function InitiativeDetail({ id, goBack }: { id: string; goBack: (
               </>
             )}
           </div>
-          <HeroVisual id={id} kind={pg.shape} src={pg.heroImage} pos={pg.pos} main={pg.swoosh} accent={pg.swoosh2}>
+          <HeroVisual id={id} kind={pg.shape} src={pg.heroImage} pos={pg.pos} main={pg.swoosh} accent={pg.swoosh2} fit={m ? "contain" : "cover"}>
             {false && (
               <>
                 <div className="absolute -top-3 -right-[6%] hidden w-[96px] text-[#1A7F78] sm:block" aria-hidden><Brain className="h-full w-full" strokeWidth={1.2} /><Leafy c="#1A7F78" className="absolute -right-4 bottom-1 h-9 w-7" /></div>
@@ -319,11 +321,11 @@ export default function InitiativeDetail({ id, goBack }: { id: string; goBack: (
             ))}
           </div>
         </div>
-        <div key={filter} className="mt-5 grid auto-rows-[150px] gap-3 sm:auto-rows-[165px] md:grid-cols-3 lg:auto-rows-[158px] lg:grid-cols-[1.5fr_1fr_1fr]">
-          {items.map((g, i) => (
-            <figure key={g.t} className={`group relative overflow-hidden rounded-2xl shadow-lg shadow-slate-300/50 ${i === 0 ? "md:row-span-2" : ""}`}>
-              <img src={g.img} alt={g.t} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" style={{ objectPosition: g.pos }} />
-              {pg.captions && <figcaption className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full bg-black/55 px-3 py-1.5 text-[12px] font-bold text-white backdrop-blur"><AIcon n={pg.capIcon} s={15} />{g.t}</figcaption>}
+        <div key={filter} className="mt-5 columns-1 gap-3 sm:columns-2 lg:columns-3 [column-fill:_balance]">
+          {items.map((g) => (
+            <figure key={g.t} className="group relative mb-3 break-inside-avoid overflow-hidden rounded-2xl bg-[#FBF3E4] shadow-lg shadow-slate-300/40">
+              <img src={g.img} alt={g.t} loading="lazy" decoding="async" className="block h-auto w-full object-contain transition duration-500 group-hover:scale-[1.02]" style={{ objectPosition: g.pos }} />
+              {pg.captions && <figcaption className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full bg-black/65 px-3 py-1.5 text-[12px] font-bold text-white"><AIcon n={pg.capIcon} s={15} />{g.t}</figcaption>}
             </figure>
           ))}
         </div>
@@ -357,9 +359,11 @@ export default function InitiativeDetail({ id, goBack }: { id: string; goBack: (
       </section>
 
       {/* ===== CTA ===== */}
+      <ReelsCarousel page={(["shiksha", "swachhata", "paryavaran", "swasthya"].includes(id) ? id : "shiksha") as ReelPage} />
+
       <section className={`${wrap} mt-8 pb-12`}>
         <div data-reveal-me data-tilt-me data-tilt-max="1.4" className="relative flex flex-col items-center gap-4 overflow-hidden rounded-[26px] px-6 py-8 text-white shadow-xl sm:flex-row sm:px-10" style={{ background: `${pg.cta.from}` }}>
-          {id === "shiksha" && <img src="images/shiksha.webp" alt="" className="absolute inset-y-0 right-0 hidden h-full w-[42%] object-cover opacity-20 [mask-image:linear-gradient(90deg,transparent,#000_60%)] lg:block" />}
+          {id === "shiksha" && <img src="images/group-banner.webp" alt="" className="absolute inset-y-0 right-0 hidden h-full w-[42%] object-cover opacity-20 [mask-image:linear-gradient(90deg,transparent,#000_60%)] lg:block" />}
           <div className="float-slow -my-6 h-[170px] w-[210px] shrink-0 sm:-my-8 sm:h-[210px] sm:w-[270px]"><Art kind={pg.cta.art} color={pg.cta.artColor ?? pg.main} /></div>
           <div className="relative flex-1 text-center sm:text-left">
             {pg.cta.eyebrow && <div className="text-[12px] font-extrabold uppercase tracking-wider" style={{ color: pg.cta.hl === "#7FB069" ? "#EE9B13" : ORANGE }}>{pg.cta.eyebrow} →</div>}
