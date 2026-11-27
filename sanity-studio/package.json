@@ -3,23 +3,28 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "sanity dev",
-    "build": "sanity build",
+    "build": "sanity build --yes",
     "deploy": "sanity deploy",
     "typecheck": "tsc --noEmit",
     "seed": "node --env-file=.env scripts/seed-singletons.mjs",
     "upload:images": "node --env-file=.env scripts/upload-existing-images.mjs"
   },
   "dependencies": {
-    "@sanity/icons": "latest",
-    "@sanity/ui": "latest",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "sanity": "latest",
-    "@sanity/client": "latest"
+    "@sanity/client": "^8.17.0",
+    "@sanity/icons": "^5.4.0",
+    "@sanity/ui": "^4.4.12",
+    "react": "^19.2.2",
+    "react-dom": "^19.2.2",
+    "sanity": "^6.24.0",
+    "styled-components": "^6.1.15"
   },
   "devDependencies": {
+    "@types/node": "^22.19.0",
     "@types/react": "^19.2.0",
     "typescript": "^5.9.0"
   }

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AIcon } from "../icons";
 import { CountUp } from "../ui";
 import ReelsCarousel from "../ReelsCarousel";
+import { founderDisplayName } from "../stars-data";
+import { useSuccessStories, type CmsSuccessStory } from "../cms";
 
 const REEL = [
   { tag: "Shiksha", img: "images/group-banner.webp", icon: "book" },
@@ -12,11 +14,11 @@ const REEL = [
   { tag: "Rally", img: "images/real-rally.webp", icon: "users" },
 ];
 
-const REVIEWS = [
-  { name: "Riya Patidar", role: "Student", img: "", quote: "Eklavya Batch ne meri padhai ko ek nayi direction di. Ab mujhe apne goals par confidence hai.", back: ["Eklavya Batch", "+32% in Academics", "Became More Confident"] },
-  { name: "Rahul Geete", role: "Volunteer", img: "images/founder-rahul.webp", quote: "Swachhata drives mein hissa lekar mujhe samajh aaya ki chhote efforts bhi badlaav la sakte hain.", back: ["Swachhata Drives", "Weekly Kund Cleanups", "Inspired Many Peers"] },
-  { name: "Aman Verma", role: "Student", img: "", quote: "Isse mere padhne aur sochne ka tareeka badal gaya. Discipline aur khud par vishwas dono mile.", back: ["Eklavya Batch", "Better Study Habits", "Self-Belief Grew"] },
-  { name: "Jayram Malakar", role: "Volunteer", badge: "Co-Founder", img: "images/founder-jayram.webp", quote: "Jab students ke chehre par confidence dikhta hai, tab lagta hai ki hamari mehnat safal hui.", back: ["Community Action", "Students Mentored", "Real Change"] },
+const FALLBACK_REVIEWS: CmsSuccessStory[] = [
+  { name: "Riya Patidar", role: "Student", image: undefined, quote: "Eklavya Batch ne meri padhai ko ek nayi direction di. Ab mujhe apne goals par confidence hai.", highlights: ["Eklavya Batch", "+32% in Academics", "Became More Confident"] },
+  { name: "Rahul Gite", role: "Volunteer", image: "images/founder-rahul.webp", quote: "Swachhata drives mein hissa lekar mujhe samajh aaya ki chhote efforts bhi badlaav la sakte hain.", highlights: ["Swachhata Drives", "Weekly Kund Cleanups", "Inspired Many Peers"] },
+  { name: "Aman Verma", role: "Student", image: undefined, quote: "Isse mere padhne aur sochne ka tareeka badal gaya. Discipline aur khud par vishwas dono mile.", highlights: ["Eklavya Batch", "Better Study Habits", "Self-Belief Grew"] },
+  { name: "Jayram Malakar", role: "Volunteer", badge: "Co-Founder", image: "images/founder-jayram.webp", quote: "Jab students ke chehre par confidence dikhta hai, tab lagta hai ki hamari mehnat safal hui.", highlights: ["Community Action", "Students Mentored", "Real Change"] },
 ];
 
 const MORE = [
@@ -36,6 +38,7 @@ function FilmReel() {
   const boost = useRef(0);
   const paused = useRef(false);
   const [dot, setDot] = useState(0);
+  const dotRef = useRef(0);
   useEffect(() => {
     let raf = 0;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -57,7 +60,8 @@ function FilmReel() {
           const r = Math.cos(u * Math.PI * 2 - 0.6) * 4;
           f.style.transform = `translateY(${y}px) rotate(${r}deg)`;
         });
-        setDot(Math.floor((pos.current / half) * 3) % 3);
+        const nextDot = Math.floor((pos.current / half) * 3) % 3;
+        if (nextDot !== dotRef.current) { dotRef.current = nextDot; setDot(nextDot); }
       }
       raf = requestAnimationFrame(tick);
     };
@@ -94,15 +98,15 @@ function FilmReel() {
   );
 }
 
-function FlipCard({ r }: { r: (typeof REVIEWS)[number] }) {
+function FlipCard({ r }: { r: CmsSuccessStory }) {
   const [flip, setFlip] = useState(false);
   return (
     <div className="flip-scene h-[250px] cursor-pointer" onClick={() => setFlip(!flip)} onKeyDown={(e) => e.key === "Enter" && setFlip(!flip)} tabIndex={0} role="button" aria-label={`Review by ${r.name}. Tap to flip.`}>
       <div className={`flip-card ${flip ? "is-flipped" : ""}`}>
         <article className="flip-face flip-front overflow-hidden rounded-[22px] bg-white p-5 shadow-[0_14px_30px_-18px_rgba(31,42,68,.5)] ring-1 ring-slate-200/70">
           <div className="flex items-center gap-3">
-            {r.img ? <img src={r.img} alt="" className="h-14 w-14 rounded-full object-cover object-top ring-2 ring-sky-100" /> : <span className="grid h-14 w-14 place-items-center rounded-full bg-[#2B459E] font-display text-lg font-extrabold text-white">{r.name.split(" ").map((w) => w[0]).join("")}</span>}
-            <div><b className="block font-display text-lg text-[#1F2A44]">{r.name}</b><span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-[#2B459E]"><AIcon n={r.role === "Student" ? "cap" : "users"} s={12} />{r.badge ?? r.role}</span></div>
+            {r.image ? <img src={r.image} alt="" className="h-14 w-14 rounded-full object-cover object-top ring-2 ring-sky-100" /> : <span className="grid h-14 w-14 place-items-center rounded-full bg-[#2B459E] font-display text-lg font-extrabold text-white">{r.name.split(" ").map((w) => w[0]).join("")}</span>}
+            <div><b className="block font-display text-lg text-[#1F2A44]">{founderDisplayName(r.name)}</b><span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-[#2B459E]"><AIcon n={r.role === "Student" ? "cap" : "users"} s={12} />{r.badge ?? r.role}</span></div>
             <span className="ml-auto font-display text-5xl leading-none text-[#2B459E]/35">”</span>
           </div>
           <div className="mt-3 text-[#F4B93E]" aria-label="5 stars">★★★★★</div>
@@ -111,9 +115,9 @@ function FlipCard({ r }: { r: (typeof REVIEWS)[number] }) {
           <span className="absolute bottom-3 right-3 grid h-9 w-9 place-items-center rounded-full bg-white text-[#EE9B13] shadow ring-1 ring-orange-200"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4" /></svg></span>
         </article>
         <article className="flip-face flip-back rounded-[22px] bg-[#2B459E] p-5 text-white shadow-[0_14px_30px_-14px_rgba(31,42,68,.8)]">
-          <b className="font-display text-sm text-orange-300">{r.name} · {r.badge ?? r.role}</b>
+          <b className="font-display text-sm text-orange-300">{founderDisplayName(r.name)} · {r.badge ?? r.role}</b>
           <ul className="mt-4 space-y-3">
-            {r.back.map((b, i) => <li key={b} className="flex items-center gap-3 rounded-xl bg-white/10 px-3 py-3 text-sm font-bold"><span className="text-orange-300"><AIcon n={["book", "chart", "target"][i]} s={22} /></span>{b}</li>)}
+            {r.highlights.map((b, i) => <li key={b} className="flex items-center gap-3 rounded-xl bg-white/10 px-3 py-3 text-sm font-bold"><span className="text-orange-300"><AIcon n={["book", "chart", "target"][i]} s={22} /></span>{b}</li>)}
           </ul>
         </article>
       </div>
@@ -122,9 +126,10 @@ function FlipCard({ r }: { r: (typeof REVIEWS)[number] }) {
 }
 
 export default function SuccessStories({ go }: { go: (p: "contact") => void }) {
+  const reviews = useSuccessStories(FALLBACK_REVIEWS);
   const [filter, setFilter] = useState("All Reviews");
   const [start, setStart] = useState(0);
-  const list = useMemo(() => REVIEWS.filter((r) => filter === "All Reviews" || r.role + "s" === filter), [filter]);
+  const list = useMemo(() => reviews.filter((r) => filter === "All Reviews" || r.role + "s" === filter), [filter, reviews]);
   const shown = list.length <= 3 ? list : [0, 1, 2].map((k) => list[(start + k) % list.length]);
   const paging = list.length > 3;
 

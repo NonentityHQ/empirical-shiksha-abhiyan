@@ -751,7 +751,7 @@ export default function Home({ go }: { go: (p: Page) => void }) {
             </h2>
             <Swoosh className="h-2.5 w-28 mt-2.5" />
             <p className="mt-4 text-[17px] leading-relaxed text-slate-600 max-w-xl">
-              <Bi en="We are a community-driven initiative in Khandwa working where education, cleanliness, environment and health meet. Founded by Rahul Geete, with Jayram Malakar as Co-Founder, and powered by" hi="हम खंडवा में समुदाय के साथ मिलकर शिक्षा, स्वच्छता, पर्यावरण और स्वास्थ्य के क्षेत्र में काम करने वाली एक जन-पहल हैं। राहुल गीते (संस्थापक) और जयराम मालाकार (सह-संस्थापक) द्वारा शुरू की गई इस पहल में" /> <span className="notranslate" translate="no"><Counter to={60} suffix="+" /></span> <Bi en="volunteers, we learn together and serve together." hi="से अधिक स्वयंसेवक जुड़े हैं। हम साथ सीखते हैं और मिलकर समाज की सेवा करते हैं।" />
+              <Bi en="We are a community-driven initiative in Khandwa working where education, cleanliness, environment and health meet. Founded by Rahul Gite Sir, with Jayram Malakar Sir as Co-Founder, and powered by" hi="हम खंडवा में समुदाय के साथ मिलकर शिक्षा, स्वच्छता, पर्यावरण और स्वास्थ्य के क्षेत्र में काम करने वाली एक जन-पहल हैं। राहुल गिते सर (संस्थापक) और जयराम मालाकार सर (सह-संस्थापक) द्वारा शुरू की गई इस पहल में" /> <span className="notranslate" translate="no"><Counter to={60} suffix="+" /></span> <Bi en="volunteers, we learn together and serve together." hi="से अधिक स्वयंसेवक जुड़े हैं। हम साथ सीखते हैं और मिलकर समाज की सेवा करते हैं।" />
             </p>
             <div className="relative mt-7 inline-block">
               <button onClick={() => go("about")} className="press inline-flex items-center gap-2 h-12 px-6 rounded-full bg-royal text-white font-bold hover:bg-flame transition">
@@ -871,11 +871,11 @@ export default function Home({ go }: { go: (p: Page) => void }) {
           </div>
 
           {/* Main content: large image + 2x2 circles */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-7 lg:gap-10 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_0.9fr] gap-7 lg:gap-10 items-start">
             {/* Large featured image */}
             <button
               onClick={() => go("gallery")}
-              className="group relative w-full aspect-[4/3] sm:aspect-[5/3.5] rounded-[20px] md:rounded-[28px] overflow-hidden shadow-lg ring-1 ring-black/5"
+              className="group relative w-full aspect-[4/3] sm:aspect-[5/3.5] lg:aspect-[4/3] min-h-[280px] sm:min-h-[360px] lg:min-h-[480px] rounded-[20px] md:rounded-[28px] overflow-hidden shadow-lg ring-1 ring-black/5"
             >
               <img
                 src="images/real-kund-2.webp"

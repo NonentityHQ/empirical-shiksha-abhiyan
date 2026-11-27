@@ -62,4 +62,26 @@ await client.createIfNotExists({
   ],
 })
 
-console.log('Created missing page, site settings, before/after and milestone documents. Existing documents were left unchanged.')
+await client.createIfNotExists({
+  _id: 'stars-settings',
+  _type: 'starsSettings',
+  showLeaderboard: false, // ranking leaderboard stays OFF until you switch it on in the Studio
+  showE2: false,
+  foundersOnly: true,
+  showE3: false,
+  e1MinHours: 200,
+  newMemberMonths: 3,
+})
+
+await client.createIfNotExists({
+  _id: 'success-stories-settings',
+  _type: 'successStoriesSettings',
+  cards: [
+    {name: 'Riya Patidar', role: 'Student', quote: 'Eklavya Batch ne meri padhai ko ek nayi direction di. Ab mujhe apne goals par confidence hai.', highlights: ['Eklavya Batch', '+32% in Academics', 'Became More Confident']},
+    {name: 'Rahul Gite', role: 'Volunteer', quote: 'Swachhata drives mein hissa lekar mujhe samajh aaya ki chhote efforts bhi badlaav la sakte hain.', highlights: ['Swachhata Drives', 'Weekly Kund Cleanups', 'Inspired Many Peers']},
+    {name: 'Aman Verma', role: 'Student', quote: 'Isse mere padhne aur sochne ka tareeka badal gaya. Discipline aur khud par vishwas dono mile.', highlights: ['Eklavya Batch', 'Better Study Habits', 'Self-Belief Grew']},
+    {name: 'Jayram Malakar', role: 'Volunteer', badge: 'Co-Founder', quote: 'Jab students ke chehre par confidence dikhta hai, tab lagta hai ki hamari mehnat safal hui.', highlights: ['Community Action', 'Students Mentored', 'Real Change']},
+  ],
+})
+
+console.log('Created missing page, site settings, before/after, milestone and success-story documents. Existing documents were left unchanged.')

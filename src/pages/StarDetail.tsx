@@ -2,8 +2,9 @@ import { useState } from "react";
 import { AIcon } from "../icons";
 import type { Page } from "../shared";
 import { CountUp } from "../ui";
-import { MILESTONES, MONTHS, hoursOf, pctOf, rankOf, ranked, starBySlug, STARS } from "../stars-data";
-import { Avatar, Leaderboard, Ring, Script } from "./Stars";
+import { LEVELS, MILESTONES, MONTHS, hoursOf, levelOf, pctOf, rankOf, ranked, starBySlug, STARS, founderDisplayName } from "../stars-data";
+import { Avatar, Ring, Script, StarBoards } from "./Stars";
+import { Bi } from "../lang";
 import { useStars } from "../cms";
 
 const INK = "#1F2A44";
@@ -11,8 +12,9 @@ const DEEP = "#17605C";
 const TABS: [string, string][] = [["Overview", "grid"], ["Contribution", "calendar"], ["Achievements", "trophy"], ["Badges", "shield"], ["Impact", "leaf"]];
 
 export default function StarDetail({ id, go, openStar }: { id: string; go: (p: Page) => void; openStar: (slug: string) => void }) {
-  const { stars: cmsStars, fromCms } = useStars();
-  const source = fromCms && cmsStars.length ? cmsStars : STARS;
+  const { stars: cmsStars, fromCms, config } = useStars();
+  const allStars = fromCms && cmsStars.length ? cmsStars : STARS;
+  const source = config.foundersOnly ? allStars.filter((s) => ["rahul-gite", "jayram-malakar"].includes(s.slug) || ["rahul gite", "jayram malakar"].includes(s.name.trim().toLowerCase())) : allStars;
   const s = starBySlug(id, source);
   const [tab, setTab] = useState("Overview");
   if (!s) {
@@ -26,10 +28,12 @@ export default function StarDetail({ id, go, openStar }: { id: string; go: (p: P
   }
   const list = ranked(source);
   const rank = rankOf(s, source);
+  const level = levelOf(s, config);
+  const lv = LEVELS.find((x) => x.id === level)!;
   const hours = hoursOf(s);
   const pct = pctOf(s);
   const first = s.name.split(" ")[0];
-  const max = Math.max(...s.monthly);
+  const max = Math.max(1, ...s.monthly);
   const show = (...t: string[]) => tab === "Overview" || t.includes(tab);
   const showGlance = show("Achievements"), showMonthly = show("Contribution");
   const twoUp = showGlance && showMonthly; // only Overview has both side by side
@@ -54,12 +58,12 @@ export default function StarDetail({ id, go, openStar }: { id: string; go: (p: P
         <div className="grid items-center gap-4 sm:grid-cols-[260px_1fr]">
           <div className="float-3d relative mx-auto h-[290px] w-[260px]" data-depth="10" data-scroll-y="30">
             <svg viewBox="0 0 300 300" className="absolute inset-0 h-full w-full" aria-hidden><path d="M60 250C20 190 40 90 120 50c60-30 130-10 140 50-40-10-80 10-90 50 20 20 10 70-40 90-40 14-60 14-70 10z" fill={s.color} opacity=".9" /><path d="M30 210C10 160 40 100 90 80" stroke="#fff" strokeWidth="6" fill="none" opacity=".5" strokeLinecap="round" /></svg>
-            {s.photo ? <img src={s.photo} alt={s.name} className="absolute bottom-0 left-1/2 h-[96%] -translate-x-1/2 object-contain object-bottom" /> : <span className="absolute inset-0 grid place-items-center"><Avatar s={s} size={170} ring /></span>}
+            {s.photo ? <span className="absolute inset-x-0 bottom-0 z-[1] flex h-[96%] items-end justify-center overflow-hidden"><img src={s.photo} alt={s.name} className="h-full w-full max-w-full object-contain object-bottom" /></span> : <span className="absolute inset-0 grid place-items-center"><Avatar s={s} size={170} ring /></span>}
             <span className="float-slow absolute -right-1 -top-3 text-[#EE9B13]"><AIcon n="crown" s={52} duo /></span>
           </div>
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-md border-2 border-[#1F2A44] bg-[#D8501F] px-3.5 py-1 text-[14px] font-bold text-white"><AIcon n="star" s={16} />{rank === 1 ? "Top Contributor" : `Star #${rank}`}</span>
-            <h1 className="mt-3 font-display text-[44px] font-extrabold leading-[1.02] sm:text-[52px]" style={{ color: INK }}>{s.name}</h1>
+            <span className="inline-flex items-center gap-1.5 rounded-md border-2 border-[#1F2A44] bg-[#D8501F] px-3.5 py-1 text-[14px] font-bold text-white"><AIcon n="star" s={16} />{config.showLeaderboard && rank === 1 ? "Top Contributor" : <>{level} · <Bi en={lv.en} hi={lv.hi} /></>}</span>
+            <h1 className="mt-3 font-display text-[44px] font-extrabold leading-[1.02] sm:text-[52px]" style={{ color: INK }}>{founderDisplayName(s.name)}</h1>
             <p className="mt-2 flex items-center gap-2 text-[19px] font-bold" style={{ color: s.color }}><AIcon n={s.roleIcon} s={26} />{s.role}</p>
             <p className="mt-3 flex gap-2 text-[17.5px] leading-[1.5]" style={{ color: INK }}><span className="font-display text-4xl font-extrabold leading-none text-[#D8501F]">“</span>{s.quote}”</p>
             <div className="mt-4 flex flex-wrap gap-3">
@@ -103,7 +107,7 @@ export default function StarDetail({ id, go, openStar }: { id: string; go: (p: P
                   <section className="card-print p-5">
                     <h3 className="flex items-center gap-2 font-display text-[20px] font-extrabold" style={{ color: INK }}><span className="text-[#3A7D44]"><AIcon n="trophy" s={24} duo /></span>At a Glance</h3>
                     <ul className={`mt-3 ${twoUp ? "space-y-3" : "grid grid-cols-2 gap-4 sm:grid-cols-4"}`}>
-                      {([["trophy", "#EE9B13", `#${rank}`, "on Leaderboard"], ["bolt", "#EE9B13", `${s.streak} Months`, "Current Streak"], ["crown", "#EE9B13", `${s.longest} Months`, "Longest Streak"], ["calendar", "#3A7D44", `${hours} hrs`, "Total Contribution"]] as const).map(([ic, c, v, l]) => (
+                      {([["trophy", "#EE9B13", config.showLeaderboard ? `#${rank}` : level, config.showLeaderboard ? "on Leaderboard" : "Empirical Level"], ["bolt", "#EE9B13", `${s.streak} Months`, "Current Streak"], ["crown", "#EE9B13", `${s.longest} Months`, "Longest Streak"], ["calendar", "#3A7D44", `${hours} hrs`, "Total Contribution"]] as const).map(([ic, c, v, l]) => (
                         <li key={l} className="flex items-center gap-3"><span style={{ color: c }}><AIcon n={ic} s={32} duo /></span><span><b className="block font-display text-[18px] font-extrabold leading-tight" style={{ color: INK }}><CountUp value={v} /></b><span className="text-[13.5px] font-semibold text-slate-600">{l}</span></span></li>
                       ))}
                     </ul>
@@ -120,7 +124,7 @@ export default function StarDetail({ id, go, openStar }: { id: string; go: (p: P
                         </div>
                       ))}
                     </div>
-                    <div className="mt-1 flex gap-1.5 border-t-2 border-[#1F2A44] pt-1 text-center text-[11.5px] font-semibold text-slate-600">{MONTHS.map((m) => <span key={m} className="flex-1">{m}</span>)}</div>
+                    <div className="mt-1 flex gap-1.5 border-t-2 border-[#1F2A44] pt-1 text-center text-[11.5px] font-semibold text-slate-600">{(s.monthLabels ?? MONTHS).map((m, i) => <span key={`${m}-${i}`} className="flex-1">{m}</span>)}</div>
                   </section>
                 )}
                 {show("Achievements") && (
@@ -196,9 +200,9 @@ export default function StarDetail({ id, go, openStar }: { id: string; go: (p: P
         </div>
 
         <aside className="space-y-5">
-          <Leaderboard list={list} openStar={openStar} current={s.slug} title="Leaderboard" sub="Top 5" bars={false} />
+          <StarBoards list={list} openStar={openStar} current={s.slug} config={config} />
           <section className="card-print relative overflow-hidden p-5 pb-16" style={{ background: s.tint }}>
-            <h3 className="font-display text-[26px] font-extrabold leading-tight" style={{ color: INK }}><span className="mr-1 text-[#D8501F]">“</span><Script className="text-[28px]" line={false}>{`Be like ${first}!`}</Script></h3>
+            <h3 className="font-display text-[26px] font-extrabold leading-tight" style={{ color: INK }}><span className="mr-1 text-[#D8501F]">“</span><Script className="text-[28px]" line={false}>{`Be like ${first} sir!`}</Script></h3>
             <p className="mt-3 text-[16.5px] leading-[1.5]" style={{ color: INK }}>{s.be}</p>
             <svg viewBox="0 0 160 70" className="absolute bottom-0 right-0 h-[70px] w-[160px]" aria-hidden><path d="M0 70c20-26 70-28 100-14 20 8 40 8 60-4v18z" fill="#8A4B2A" /><path d="M120 56V28" stroke="#3A7D44" strokeWidth="4" strokeLinecap="round" /><path d="M120 34c-8-10-6-20 4-24 4 10 2 20-4 24zM120 40c8-8 18-8 24-2-6 8-16 8-24 2z" fill="#58a844" /></svg>
           </section>

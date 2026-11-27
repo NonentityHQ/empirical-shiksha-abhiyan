@@ -34,6 +34,7 @@ export default function Founder({ f, go, h, children }: { f: FounderData; go: (p
           <div className="fd-head">
             <div className="fd-headtxt">
               <h2 className="fd-h display" data-words><Words text={f.head[0]} /> <span className="hl"><Words text={f.head[1]} /></span></h2>
+              {f.by && <p className="fd-by hand">{f.by}</p>}
               <p className="fd-intro" data-k>{f.intro}</p>
             </div>
             <div className="fd-side">

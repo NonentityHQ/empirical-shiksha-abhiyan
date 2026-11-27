@@ -5,15 +5,32 @@ import {schemaTypes} from './schemas'
 import {BulkHoursTool} from './tools/BulkHoursTool'
 import {deskStructure} from './structure'
 
-const projectId = process.env.SANITY_STUDIO_PROJECT_ID || 'YOUR_PROJECT_ID'
+// Everything below comes from environment variables (see .env.example).
+// NOTE: SANITY_STUDIO_* values are baked into the public JS bundle at build time,
+// so only PUBLIC values (project id, dataset, urls) may be used here. Never a token.
+const projectId = process.env.SANITY_STUDIO_PROJECT_ID
 const dataset = process.env.SANITY_STUDIO_DATASET || 'production'
-const previewUrl = process.env.SANITY_STUDIO_PREVIEW_URL || 'http://localhost:5173'
+
+if (!projectId) {
+  throw new Error(
+    'SANITY_STUDIO_PROJECT_ID is not set. Add it to sanity-studio/.env (local) or to the Cloudflare build variables.',
+  )
+}
+
+// Website shown in "Live Website Preview". The Studio is served from <domain>/studio,
+// so by default the preview is the same origin. Override with SANITY_STUDIO_PREVIEW_URL
+// (e.g. http://localhost:5173 while running `sanity dev`).
+const previewUrl =
+  process.env.SANITY_STUDIO_PREVIEW_URL ||
+  (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173')
 
 export default defineConfig({
   name: 'empirical-shiksha',
   title: 'Empirical Shiksha | Website Manager',
   projectId,
   dataset,
+  // basePath ('/studio') is set once in sanity.cli.ts (project.basePath). Do NOT repeat it here,
+  // the two are joined and the Studio would end up at /studio/studio.
   plugins: [
     structureTool({structure: deskStructure}),
     presentationTool({

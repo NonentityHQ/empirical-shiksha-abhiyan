@@ -7,7 +7,6 @@ import {ChartUpwardIcon} from '@sanity/icons/ChartUpward'
 import {DocumentIcon} from '@sanity/icons/Document'
 import {CogIcon} from '@sanity/icons/Cog'
 import {ComposeIcon} from '@sanity/icons/Compose'
-import {PlayIcon} from '@sanity/icons'
 
 const pageItems = [
   ['home', 'Home Page'], ['about', 'About Us'], ['initiatives', 'Our Initiatives'],
@@ -33,7 +32,7 @@ export const deskStructure: StructureResolver = (S) => {
                   S.document().schemaType('pageContent').documentId(`page-${key}`).title(title)
                 ),
                 ...(withVideo.has(key)
-                  ? [S.listItem().title('Video section (Instagram reels)').icon(PlayIcon).child(reelsDoc())]
+                  ? [S.listItem().title('Video section (Instagram reels)').icon(ImagesIcon).child(reelsDoc())]
                   : []),
                 ...(key === 'initiatives'
                   ? [S.listItem().title('Initiative pages: Education, Cleanliness, Environment, Mental Health').icon(ImagesIcon).child(S.documentTypeList('initiative').title('Initiative pages'))]
@@ -43,7 +42,10 @@ export const deskStructure: StructureResolver = (S) => {
           )
         )
       ),
-      S.listItem().title('Instagram Reels (all pages)').icon(PlayIcon).child(reelsDoc()),
+      S.listItem().title('Instagram Reels (all pages)').icon(ImagesIcon).child(reelsDoc()),
+      S.listItem().title('Success Stories — Cards').icon(UsersIcon).child(
+        S.document().schemaType('successStoriesSettings').documentId('success-stories-settings').title('Success Stories — Cards')
+      ),
       S.listItem().title('Before & After (Impact page)').icon(ComposeIcon).child(
         S.document().schemaType('beforeAfterSection').documentId('before-after-section').title('Before & After')
       ),
@@ -57,6 +59,9 @@ export const deskStructure: StructureResolver = (S) => {
       S.listItem().title('Hour Entries (audit log)').icon(DocumentIcon).child(S.documentTypeList('volunteerHourEntry').title('Hour Entries').defaultOrdering([{field: 'date', direction: 'desc'}])),
       S.listItem().title('Milestones & Badges').icon(StarIcon).child(
         S.document().schemaType('milestoneSettings').documentId('milestone-settings')
+      ),
+      S.listItem().title('Our Stars - Levels & Leaderboard').icon(ChartUpwardIcon).child(
+        S.document().schemaType('starsSettings').documentId('stars-settings').title('Our Stars - Levels & Leaderboard')
       ),
     ])
 }

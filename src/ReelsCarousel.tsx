@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Bi } from "./lang";
 import { IG_PROFILE } from "./data";
 import { REEL_COPY, useReelBlock, type Reel, type ReelPage } from "./reels";
@@ -15,33 +15,65 @@ const IgGlyph = ({ className = "w-5 h-5" }: { className?: string }) => (
   </svg>
 );
 
-function Card({ reel, idx, active, onActivate }: { reel: Reel; idx: number; active: boolean; onActivate: () => void }) {
+/* Keep Instagram from sending people away: without allow-popups, "Watch on Instagram" links inside
+   the embed do nothing, so the visitor stays on this website. Set to false to allow them again. */
+const BLOCK_INSTAGRAM_REDIRECTS = true;
+const EMBED_SANDBOX = BLOCK_INSTAGRAM_REDIRECTS
+  ? "allow-scripts allow-same-origin allow-presentation"
+  : "allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox";
+
+type CardProps = {
+  reel: Reel; idx: number; active: boolean; rootRef: RefObject<HTMLDivElement | null>;
+  onActivate: () => void; onDeactivate: () => void;
+};
+
+function Card({ reel, idx, active, rootRef, onActivate, onDeactivate }: CardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(idx < 4);
+  const [loaded, setLoaded] = useState(false);
+
+  // Mount the embed shortly before it scrolls into view, and drop it only when it is far away.
+  // The observers use the scroller as their root (the page viewport never "sees" cards that are
+  // clipped by the scroller), and the two margins are far apart so nothing mounts/unmounts in a loop.
   useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") { setNear(true); return; }
-    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "0px 700px 0px 700px" });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+    const el = ref.current, root = rootRef.current;
+    if (!el || !root || typeof IntersectionObserver === "undefined") { setNear(true); return; }
+    const on = new IntersectionObserver(([e]) => { if (e.isIntersecting) setNear(true); }, { root, rootMargin: "0px 700px 0px 700px" });
+    const off = new IntersectionObserver(([e]) => { if (!e.isIntersecting) { setNear(false); setLoaded(false); } }, { root, rootMargin: "0px 2600px 0px 2600px" });
+    on.observe(el); off.observe(el);
+    return () => { on.disconnect(); off.disconnect(); };
+  }, [rootRef]);
+
+  const mounted = near || active;
   return (
-    <div ref={ref} data-reel-card className="relative h-[560px] w-[min(326px,78vw)] shrink-0 overflow-hidden rounded-[22px] bg-white shadow-[0_14px_40px_-14px_rgba(0,0,0,.55)] ring-1 ring-black/10">
-      {near ? (
+    <div ref={ref} data-reel-card data-active={active ? "true" : "false"} className="relative h-[560px] w-[min(326px,78vw)] shrink-0 overflow-hidden rounded-[22px] bg-white shadow-[0_14px_40px_-14px_rgba(0,0,0,.55)] ring-1 ring-black/10">
+      {/* placeholder stays underneath until the reel has really loaded */}
+      <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] text-white"><IgGlyph className="h-12 w-12" /></div>
+      {reel.video ? (
+        <video
+          src={reel.video}
+          className="relative h-full w-full bg-black object-cover"
+          controls
+          playsInline
+          loop
+          preload={mounted ? "metadata" : "none"}
+          onPlay={onActivate}
+          onPause={onDeactivate}
+        />
+      ) : mounted ? (
         <iframe
           src={`https://www.instagram.com/reel/${reel.code}/embed/`}
-          title={`Instagram reel ${(idx % 22) + 1}`}
-          loading="lazy"
+          title={`Instagram reel ${idx + 1}`}
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen
           scrolling="no"
-          className="h-full w-full border-0 bg-white"
+          sandbox={EMBED_SANDBOX}
+          onLoad={() => setLoaded(true)}
+          className={`relative h-full w-full border-0 bg-white transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
         />
-      ) : (
-        <div className="grid h-full w-full place-items-center bg-gradient-to-br from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] text-white"><IgGlyph className="h-12 w-12" /></div>
-      )}
+      ) : null}
       {/* Cover: lets touch/drag scroll the strip. Tap = play this reel. */}
-      {!active && (
+      {!reel.video && !active && (
         <button type="button" onClick={onActivate} aria-label="Play reel" className="absolute inset-0 z-10 cursor-grab bg-transparent active:cursor-grabbing">
           <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
             <Bi en="Tap to play" hi="चलाने के लिए टैप करें" />
@@ -56,33 +88,54 @@ export default function ReelsCarousel({ page, tone = "light", bare = false }: { 
   const { enabled, reels, heading, headingHi, subheading, subheadingHi } = useReelBlock(page);
   const copy = REEL_COPY[page];
   const scroller = useRef<HTMLDivElement>(null);
-  const pos = useRef(0);
   const hold = useRef(0); // timestamp until which auto-roll stays paused
   const hover = useRef(false);
   const visible = useRef(true);
+  const lastOwn = useRef(0); // scrollLeft after our own last move (to tell user scrolling apart)
+  const periodCache = useRef({ w: 0, p: 0 });
   const [active, setActive] = useState<number | null>(null);
   const activeRef = useRef<number | null>(null);
   activeRef.current = active;
-  const list = reels.length < 8 ? [...reels, ...reels, ...reels] : [...reels, ...reels]; // enough width to loop
-  const half = () => (scroller.current ? scroller.current.scrollWidth / 2 : 0);
+
+  // Three (or more) identical copies; we always stay inside the middle copy and silently hop by one
+  // copy-width when we get near either end, so the strip loops without any visible jump.
+  const copies = reels.length ? Math.max(3, Math.ceil(30 / reels.length)) : 3;
+  const list = useMemo(() => Array.from({ length: copies }, () => reels).flat(), [reels, copies]);
+
+  // width of exactly one copy of the reels (measured from real card positions, so gaps/padding are exact)
+  const period = useCallback(() => {
+    const el = scroller.current, n = reels.length;
+    if (!el || !n) return 0;
+    if (periodCache.current.p && periodCache.current.w === el.clientWidth) return periodCache.current.p;
+    const cards = el.querySelectorAll<HTMLElement>("[data-reel-card]");
+    if (cards.length <= n) return 0;
+    const p = cards[n].offsetLeft - cards[0].offsetLeft;
+    periodCache.current = { w: el.clientWidth, p };
+    return p;
+  }, [reels.length]);
 
   const pause = useCallback((ms = 2600) => { hold.current = performance.now() + ms; }, []);
 
-  // auto-roll
+  // start in the middle copy so scrolling left works from the very first moment
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (!el || !enabled) return;
+    const p = period();
+    if (p) { el.scrollLeft = p; lastOwn.current = el.scrollLeft; }
+  }, [enabled, list.length, period]);
+
+  // auto-roll (whole pixels only, so it never trembles)
   useEffect(() => {
     const el = scroller.current;
     if (!el || !enabled) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0, last = performance.now();
+    let raf = 0, last = performance.now(), acc = 0;
     const tick = (t: number) => {
       const dt = Math.min(64, t - last); last = t;
       if (visible.current && !hover.current && activeRef.current === null && t > hold.current && !document.hidden) {
-        pos.current += dt * 0.045; // ≈ 45 px / second
-        const h = el.scrollWidth / 2;
-        if (h && pos.current >= h) pos.current -= h;
-        el.scrollLeft = pos.current;
-      } else {
-        pos.current = el.scrollLeft;
+        acc += dt * 0.05; // ≈ 50 px / second
+        const d = Math.floor(acc);
+        if (d >= 1) { acc -= d; el.scrollLeft += d; lastOwn.current = el.scrollLeft; }
       }
       raf = requestAnimationFrame(tick);
     };
@@ -99,12 +152,25 @@ export default function ReelsCarousel({ page, tone = "light", bare = false }: { 
     return () => io.disconnect();
   }, [enabled]);
 
-  // seamless loop when the user drags past either end
+  // tapping anywhere outside the playing reel releases it, so the strip can roll again
+  useEffect(() => {
+    if (active === null) return;
+    const away = (e: PointerEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (!t?.closest?.("[data-reel-card][data-active='true']")) setActive(null);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [active]);
+
   const onScroll = () => {
     const el = scroller.current; if (!el) return;
-    const h = half(); if (!h) return;
-    if (el.scrollLeft >= h) { el.scrollLeft -= h; pos.current = el.scrollLeft; }
-    else if (el.scrollLeft <= 0) { el.scrollLeft += h; pos.current = el.scrollLeft; }
+    const p = period(); if (!p) return;
+    // any scroll we did not cause (finger, wheel, trackpad, arrows) pauses the auto-roll
+    if (Math.abs(el.scrollLeft - lastOwn.current) > 2) pause(1800);
+    // seamless loop: hop one copy forward/back when near either end
+    if (el.scrollLeft < p * 0.5) { el.scrollLeft += p; lastOwn.current = el.scrollLeft; }
+    else if (el.scrollLeft >= p * 2.5) { el.scrollLeft -= p; lastOwn.current = el.scrollLeft; }
   };
 
   // mouse drag (touch uses native scrolling)
@@ -150,7 +216,7 @@ export default function ReelsCarousel({ page, tone = "light", bare = false }: { 
         aria-label="Instagram reels"
       >
         {list.map((r, i) => (
-          <Card key={`${r.code}-${i}`} reel={r} idx={i} active={active === i} onActivate={() => { setActive(i); }} />
+          <Card key={`${r.code}-${i}`} reel={r} idx={i} active={active === i} rootRef={scroller} onActivate={() => setActive(i)} onDeactivate={() => setActive((a) => (a === i ? null : a))} />
         ))}
       </div>
       <button type="button" onClick={() => step(-1)} aria-label="Previous reels" className="absolute left-2 top-1/2 z-30 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[#1F2A44] shadow-lg transition hover:bg-white md:grid">

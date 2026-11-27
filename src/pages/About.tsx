@@ -54,18 +54,18 @@ export default function About({ go }: { go: (p: Page) => void }) {
       <section data-scene="people" data-tone="paper" className="scene pin" style={vars({ "--h": "330vh" })} aria-label="Chapter 2: The People Behind the Idea">
         <div className="stage s-people">
           <div className="pe-halo" aria-hidden />
-          <span className="pe-ghost pe-ghost-r" aria-hidden>Rahul</span>
-          <span className="pe-ghost pe-ghost-j" aria-hidden>Jayram</span>
+          <span className="pe-ghost pe-ghost-r" aria-hidden>Rahul Sir</span>
+          <span className="pe-ghost pe-ghost-j" aria-hidden>Jayram Sir</span>
           <h2 className="pe-q display"><Words text="Why should someone limit their knowledge and skills to their own career?" /></h2>
-          <figure className="pe-fig pe-r" data-slide="l"><Img src={IMG.rahul} alt="Rahul Geete, Founder" />
-            <figcaption className="pe-cap pe-cap-r"><div><b className="display" >Rahul Geete</b><span>Founder</span><i /></div></figcaption></figure>
-          <figure className="pe-fig pe-j" data-slide="r"><Img src={IMG.jayram} alt="Jayram Malakar, Co-Founder" />
-            <figcaption className="pe-cap pe-cap-j"><div><b className="display">Jayram Malakar</b><span>Co-Founder</span><i /></div></figcaption></figure>
+          <figure className="pe-fig pe-r" data-slide="l"><Img src={IMG.rahul} alt="Rahul Gite Sir, Founder" />
+            <figcaption className="pe-cap pe-cap-r"><div><b className="display">Rahul Gite Sir</b><span>Founder</span><i /></div></figcaption></figure>
+          <figure className="pe-fig pe-j" data-slide="r"><Img src={IMG.jayram} alt="Jayram Malakar Sir, Co-Founder" />
+            <figcaption className="pe-cap pe-cap-j"><div><b className="display">Jayram Malakar Sir</b><span>Co-Founder</span><i /></div></figcaption></figure>
           <p className="pe-tag display"><Words text="Two different paths. One shared question." /></p>
         </div>
       </section>
 
-      {/* ───── 03 · RAHUL GEETE (photo left) ───── */}
+      {/* ───── 03 · RAHUL GITE (photo left) ───── */}
       <Founder f={RAHUL_F} go={go} h="700vh">
         <div className="ph-reveal">
           <Img className="ph ph-a" src={IMG.classroom} style={{ objectPosition: "center 44%" }} />

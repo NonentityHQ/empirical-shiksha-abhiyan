@@ -70,7 +70,7 @@ export default function Reports() {
       <section className="max-w-7xl mx-auto px-5 py-14">
         <div className="grid md:grid-cols-3 gap-5">
           {[
-            { t: "Self-funded", d: "All activities are funded by our founders: Rahul Geete (Founder) and Jayram Malakar (Co-Founder).", c: "#D8501F" },
+            { t: "Self-funded", d: "All activities are funded by our founders: Rahul Gite Sir (Founder) and Jayram Malakar Sir (Co-Founder).", c: "#D8501F" },
             { t: "No fundraising", d: "This website does not request or accept donations.", c: "#2B459E" },
             { t: "Published by year", d: "Reports are organised by financial year and released as they are finalised.", c: "#3A7D44" },
           ].map((x) => (

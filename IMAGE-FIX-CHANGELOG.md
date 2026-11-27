@@ -23,7 +23,7 @@ The supplied project ZIP does not contain dedicated classroom/teaching photograp
 
 ## Follow-up: supplied founder photos and hero framing (20 Nov 2026)
 
-- Replaced the About page's two founder portraits with the supplied founder photos: the charcoal blazer / blue shirt portrait is Rahul Geete, and the navy suit / white shirt portrait is Jayram Malakar.
+- Replaced the About page's two founder portraits with the supplied founder photos: the charcoal blazer / blue shirt portrait is Rahul Gite, and the navy suit / white shirt portrait is Jayram Malakar.
 - Updated the central About image map so the new portraits appear consistently in the founder introduction, individual founder chapters and closing scene. Founder page text, sequence and layout were left intact.
 - Switched About founder portraits to contained, natural-proportion frames. The closing-scene portraits also scale to the mobile frame rather than overflowing it.
 - Changed the About opening photograph to `contain`, with a blurred copy behind it to fill letterbox space without cropping the original scene.
@@ -41,7 +41,7 @@ The supplied project ZIP does not contain dedicated classroom/teaching photograp
 
 - The latest uploads showed a checkerboard background that had been flattened into the image pixels; their alpha channels were fully opaque, so placing them directly on the site would have displayed the checkerboard.
 - Removed the flattened checkerboard with a pixel-preserving alpha matte, keeping the supplied portraits' original RGB pixels intact; saved both cut-outs as lossless WebP with a real alpha channel. The checkerboard is not part of either asset.
-- Confirmed the mapping: navy suit / white shirt = Jayram Malakar (`founder-jayram.webp`); charcoal blazer / blue shirt = Rahul Geete (`founder-rahul.webp`).
+- Confirmed the mapping: navy suit / white shirt = Jayram Malakar (`founder-jayram.webp`); charcoal blazer / blue shirt = Rahul Gite (`founder-rahul.webp`).
 - Kept the existing About page structure, founder copy, animations and central image mapping intact. Existing About, Contact and Success Stories placements continue to use the same two filenames.
 
 ## Follow-up validation

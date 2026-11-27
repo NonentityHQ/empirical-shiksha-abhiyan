@@ -19,8 +19,8 @@ const SOCIALS: { name: string; brand: BrandName; handle: string; url: string }[]
 ];
 
 const FOUNDERS = [
-  { name: "Rahul Geete", role: "Founder", img: "images/founder-rahul.webp", text: "A social educator and community builder passionate about creating equal learning opportunities for every child." },
-  { name: "Jayram Malakar", role: "Co-Founder", img: "images/founder-jayram.webp", text: "A mechanical engineer turned educator — 5 years in industry and 10+ years of teaching. He believes education is about understanding, not rote learning." },
+  { name: "Rahul Gite Sir", role: "Founder", img: "images/founder-rahul.webp", text: "A social educator and community builder passionate about creating equal learning opportunities for every child." },
+  { name: "Jayram Malakar Sir", role: "Co-Founder", img: "images/founder-jayram.webp", text: "A mechanical engineer turned educator — 5 years in industry and 10+ years of teaching. He believes education is about understanding, not rote learning." },
 ];
 
 function Field({ icon, children, className = "" }: { icon: ReactNode; children: ReactNode; className?: string }) {

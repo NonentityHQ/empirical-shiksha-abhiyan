@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { useEffect, useState, useCallback } from "react";
 import type { Star, Cat, Badge } from "./stars-data";
-import { MILESTONES as STATIC_MILESTONES, STARS as STATIC_STARS, hoursOf as staticHoursOf } from "./stars-data";
+import { MILESTONES as STATIC_MILESTONES, STARS as STATIC_STARS, hoursOf as staticHoursOf, DEFAULT_STARS_CONFIG, type StarsConfig } from "./stars-data";
 
 /* ------------------------------------------------------------------
    Tiny read-only Sanity client (plain fetch, no extra dependency).
@@ -208,11 +208,13 @@ export type Milestone = { hrs: number; name: string; short: string; icon: string
 const VOLUNTEERS_QUERY = `*[_type == "volunteer" && active == true && showPublicly == true] | order(name asc){
   _id, name, "slug": slug.current, role, category,
   "photo": photo.asset->url,
-  bio, quote, targetHours,
+  bio, quote, targetHours, level,
   publicImpact[]{label, value},
   badges[]{name, icon},
   joinedAt,
-  "totalHours": coalesce(math::sum(*[_type == "volunteerHourEntry" && volunteer._ref == ^._id].hours), 0),
+  pastHours[]{year, month, hours},
+  "entries": *[_type == "volunteerHourEntry" && volunteer._ref == ^._id]{date, hours},
+  "totalHours": coalesce(math::sum(*[_type == "volunteerHourEntry" && volunteer._ref == ^._id].hours), 0) + coalesce(math::sum(pastHours[].hours), 0),
   "recentEntries": *[_type == "volunteerHourEntry" && volunteer._ref == ^._id] | order(date desc)[0...8]{
     date, activityTitle, hours
   }
@@ -221,6 +223,8 @@ const VOLUNTEERS_QUERY = `*[_type == "volunteer" && active == true && showPublic
 const MILESTONES_QUERY = `*[_type == "milestoneSettings" && _id == "milestone-settings"][0]{
   milestones[]{hours, name, shortName, description, icon, "badgeUrl": badgeImage.asset->url}
 }`;
+
+const STARS_SETTINGS_QUERY = `*[_type == "starsSettings" && _id == "stars-settings"][0]{ showLeaderboard, e1MinHours, newMemberMonths, showE2, showE3, foundersOnly }`;
 
 const CAT_COLORS: Record<string, { color: string; tint: string }> = {
   Environment: { color: "#3A7D44", tint: "#E4EED8" },
@@ -237,9 +241,34 @@ function mapVolunteer(raw: any): Star {
   const cat = (raw.category || "Community") as Cat;
   const palette = CAT_COLORS[cat] || CAT_COLORS.Community;
   const total = typeof raw.totalHours === "number" ? raw.totalHours : 0;
-  const target = typeof raw.targetHours === "number" && raw.targetHours > 0 ? raw.targetHours : 400;
-  // Approximate monthly from total for the sparkline (CMS does not store monthly series)
-  const monthly = Array.from({ length: 11 }, (_, i) => Math.max(0, Math.round((total / 11) * (0.6 + (i / 10) * 0.8))));
+  const target = typeof raw.targetHours === "number" && raw.targetHours > 0 ? raw.targetHours : 144;
+  // Real month-by-month hours: "hours done before the website" rows + every hour entry, grouped by month.
+  const buckets = new Map<number, number>(); // key = year * 12 + (month - 1)
+  const addHours = (y: number, m: number, h: number) => {
+    if (!y || !m || !Number.isFinite(h)) return;
+    const k = y * 12 + (m - 1);
+    buckets.set(k, (buckets.get(k) || 0) + h);
+  };
+  (raw.pastHours || []).forEach((p: any) => addHours(Number(p?.year), Number(p?.month), Number(p?.hours)));
+  (raw.entries || []).forEach((e: any) => {
+    const m = /^(\d{4})-(\d{2})/.exec(e?.date || "");
+    if (m) addHours(Number(m[1]), Number(m[2]), Number(e.hours));
+  });
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const now = new Date();
+  const nowKey = now.getFullYear() * 12 + now.getMonth();
+  // last 11 months, ending with the current month
+  const monthKeys = Array.from({ length: 11 }, (_, i) => nowKey - 10 + i);
+  const monthly = monthKeys.map((k) => Math.max(0, Math.round((buckets.get(k) || 0) * 10) / 10));
+  const monthLabels = monthKeys.map((k) => MON[((k % 12) + 12) % 12]);
+  // streaks = consecutive months with hours
+  const active = [...buckets.entries()].filter(([, v]) => v > 0).map(([k]) => k).sort((a, b) => a - b);
+  let longest = 0, run = 0, prev = -999;
+  for (const k of active) { run = k === prev + 1 ? run + 1 : 1; prev = k; if (run > longest) longest = run; }
+  const hasMonth = (k: number) => (buckets.get(k) || 0) > 0;
+  let cursor = hasMonth(nowKey) ? nowKey : nowKey - 1; // this month may simply not have started yet
+  let streak = 0;
+  while (hasMonth(cursor)) { streak++; cursor--; }
 
   return {
     slug: raw.slug || raw._id,
@@ -253,10 +282,11 @@ function mapVolunteer(raw: any): Star {
     tint: palette.tint,
     target,
     monthly,
+    monthLabels,
     since: raw.joinedAt ? new Date(raw.joinedAt).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "",
     years: "",
-    streak: 0,
-    longest: 0,
+    streak,
+    longest,
     quote: raw.quote || "",
     be: raw.bio || "",
     achievements: (raw.badges || []).map((b: any) => ({ name: b.name || "", icon: b.icon || "star" })),
@@ -272,6 +302,8 @@ function mapVolunteer(raw: any): Star {
       hrs: e.hours || 0,
       date: e.date ? new Date(e.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "",
     })),
+    levelOverride: raw.level === "E1" || raw.level === "E2" || raw.level === "E3" ? raw.level : undefined,
+    joinedISO: raw.joinedAt || undefined,
     // attach live total so hoursOf can prefer it
     _liveHours: total,
   } as Star & { _liveHours?: number };
@@ -283,13 +315,14 @@ export function liveHoursOf(s: Star): number {
   return staticHoursOf(s);
 }
 
-export function useStars(): { stars: Star[]; milestones: Milestone[]; loading: boolean; fromCms: boolean } {
+export function useStars(): { stars: Star[]; milestones: Milestone[]; loading: boolean; fromCms: boolean; config: StarsConfig } {
   const [stars, setStars] = useState<Star[]>(STATIC_STARS);
   const [milestones, setMilestones] = useState<Milestone[]>(
     STATIC_MILESTONES.map((m) => ({ hrs: m.hrs, name: m.name, short: m.short, icon: m.icon, color: m.color }))
   );
   const [loading, setLoading] = useState(cmsEnabled);
   const [fromCms, setFromCms] = useState(false);
+  const [config, setConfig] = useState<StarsConfig>(DEFAULT_STARS_CONFIG);
 
   const load = useCallback(() => {
     if (!cmsEnabled) return;
@@ -297,8 +330,17 @@ export function useStars(): { stars: Star[]; milestones: Milestone[]; loading: b
     Promise.all([
       sanityFetch<any[]>(VOLUNTEERS_QUERY, undefined, ac.signal),
       sanityFetch<any>(MILESTONES_QUERY, undefined, ac.signal),
+      sanityFetch<any>(STARS_SETTINGS_QUERY, undefined, ac.signal),
     ])
-      .then(([vols, ms]) => {
+      .then(([vols, ms, cfg]) => {
+        setConfig({
+          showLeaderboard: cfg?.showLeaderboard === true,
+          e1MinHours: typeof cfg?.e1MinHours === "number" && cfg.e1MinHours >= 0 ? cfg.e1MinHours : DEFAULT_STARS_CONFIG.e1MinHours,
+          newMemberMonths: typeof cfg?.newMemberMonths === "number" && cfg.newMemberMonths >= 0 ? cfg.newMemberMonths : DEFAULT_STARS_CONFIG.newMemberMonths,
+          showE2: cfg?.showE2 === true,
+          showE3: cfg?.showE3 === true,
+          foundersOnly: cfg?.foundersOnly !== false,
+        });
         if (Array.isArray(vols) && vols.length > 0) {
           setStars(vols.map(mapVolunteer));
           setFromCms(true);
@@ -320,17 +362,22 @@ export function useStars(): { stars: Star[]; milestones: Milestone[]; loading: b
   }, []);
 
   useEffect(() => {
-    const cleanup = load();
-    // Optional light polling so leaderboard refreshes after bulk-hours without full reload
-    if (!cmsEnabled) return cleanup;
-    const id = window.setInterval(load, 90_000);
+    let cancelCurrent: (() => void) | undefined;
+    const refresh = () => {
+      cancelCurrent?.();
+      cancelCurrent = load();
+    };
+    refresh();
+    // Refresh the ledger occasionally, but always abort the previous request first.
+    if (!cmsEnabled) return () => cancelCurrent?.();
+    const id = window.setInterval(refresh, 90_000);
     return () => {
-      cleanup?.();
       clearInterval(id);
+      cancelCurrent?.();
     };
   }, [load]);
 
-  return { stars, milestones, loading, fromCms };
+  return { stars, milestones, loading, fromCms, config };
 }
 
 /* ========================= REPORTS ========================= */
@@ -509,4 +556,31 @@ export function useInitiatives(): { initiatives: CmsInitiative[]; loading: boole
   }, []);
 
   return { initiatives, loading, fromCms };
+}
+
+
+/* ========================= SUCCESS STORIES =========================
+   Editable review cards. An empty/unpublished Sanity document deliberately
+   keeps the local fallback cards visible instead of blanking the page.
+*/
+export type CmsSuccessStory = { name: string; role: string; badge?: string; image?: string; quote: string; highlights: string[] };
+const SUCCESS_STORIES_QUERY = `*[_type == "successStoriesSettings" && _id == "success-stories-settings"][0]{ cards[]{name, role, badge, "image": photo.asset->url, quote, highlights} }`;
+export function useSuccessStories(fallback: CmsSuccessStory[]) {
+  const [stories, setStories] = useState<CmsSuccessStory[]>(fallback);
+  useEffect(() => {
+    if (!cmsEnabled) return;
+    const ac = new AbortController();
+    sanityFetch<any>(SUCCESS_STORIES_QUERY, undefined, ac.signal)
+      .then((doc) => {
+        const cards = Array.isArray(doc?.cards) ? doc.cards.filter((c: any) => c?.name && c?.quote).map((c: any) => ({
+          name: c.name, role: c.role || "Volunteer", badge: c.badge || undefined,
+          image: c.image ? optimise(c.image, 400) : undefined,
+          quote: c.quote, highlights: Array.isArray(c.highlights) ? c.highlights.filter(Boolean) : [],
+        })) : [];
+        if (cards.length) setStories(cards);
+      })
+      .catch(() => {});
+    return () => ac.abort();
+  }, []);
+  return stories;
 }

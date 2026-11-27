@@ -1,0 +1,8 @@
+# Sanity Studio deep links -> Studio's own index.html (Studio is a separate SPA under /studio)
+/studio/structure       /studio/index.html  200
+/studio/structure/*     /studio/index.html  200
+/studio/presentation    /studio/index.html  200
+/studio/presentation/*  /studio/index.html  200
+/studio/bulk-hours      /studio/index.html  200
+/studio/bulk-hours/*    /studio/index.html  200
+/studio/intent/*        /studio/index.html  200

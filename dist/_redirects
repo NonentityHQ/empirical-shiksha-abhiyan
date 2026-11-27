@@ -1,0 +1,9 @@
+# Sanity Studio deep links: rewrite to the Studio directory entry point.
+# Avoid /studio/index.html because Workers HTML normalization can create a rewrite loop.
+/studio/structure       /studio/  200
+/studio/structure/*     /studio/  200
+/studio/presentation    /studio/  200
+/studio/presentation/*  /studio/  200
+/studio/bulk-hours      /studio/  200
+/studio/bulk-hours/*    /studio/  200
+/studio/intent/*        /studio/  200

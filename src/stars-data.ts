@@ -6,8 +6,20 @@
    this list, so editing it updates the whole section.
 --------------------------------------------------------------------------- */
 export type Cat = "Environment" | "Education" | "Mental Health" | "Community";
+/* Empirical levels:  E1 = most active contributors · E2 = contributors with fewer hours · E3 = newly joined */
+export type Level = "E1" | "E2" | "E3";
+export const LEVELS: { id: Level; en: string; hi: string }[] = [
+  { id: "E1", en: "Top Contributors", hi: "सर्वाधिक योगदानकर्ता" },
+  { id: "E2", en: "Active Contributors", hi: "सक्रिय योगदानकर्ता" },
+  { id: "E3", en: "New Members", hi: "नए सदस्य" },
+];
+/* Controlled from Sanity → "Our Stars — Levels & Leaderboard". The ranking leaderboard is OFF unless switched on there. */
+export type StarsConfig = { showLeaderboard: boolean; e1MinHours: number; newMemberMonths: number; showE2: boolean; showE3: boolean; foundersOnly: boolean };
+export const DEFAULT_STARS_CONFIG: StarsConfig = { showLeaderboard: false, e1MinHours: 200, newMemberMonths: 3, showE2: false, showE3: false, foundersOnly: true };
+
 export type Badge = { name: string; icon: string; color: string };
 export type Star = {
+  levelOverride?: Level; joinedISO?: string; monthLabels?: string[];
   slug: string; name: string; initials: string; role: string; roleIcon: string; cat: Cat;
   photo?: string; color: string; tint: string;
   target: number; monthly: number[]; since: string; years: string;
@@ -30,8 +42,8 @@ export const MILESTONES = [
 
 export const STARS: Star[] = [
   {
-    slug: "rahul-geete", name: "Rahul Geete", initials: "RG", role: "Environment Volunteer", roleIcon: "leaf", cat: "Environment",
-    photo: "images/founder-rahul.webp", color: "#3A7D44", tint: "#E4EED8", target: 400,
+    slug: "rahul-gite", name: "Rahul Gite", initials: "RG", role: "Environment Volunteer", roleIcon: "leaf", cat: "Environment",
+    photo: "images/founder-rahul.webp", color: "#3A7D44", tint: "#E4EED8", target: 144,
     monthly: [18, 22, 24, 26, 30, 32, 34, 36, 38, 42, 54], since: "Jan 2024", years: "2+ Years Active", streak: 12, longest: 12,
     quote: "Small efforts, done consistently, can make a big difference for Khandwa.",
     be: "Consistent efforts, small actions and a service mindset can create a cleaner, greener Khandwa.",
@@ -46,7 +58,7 @@ export const STARS: Star[] = [
   },
   {
     slug: "priya-malviya", name: "Priya Malviya", initials: "PM", role: "Education Volunteer", roleIcon: "cap", cat: "Education",
-    color: "#2B459E", tint: "#E6EAF7", target: 400,
+    color: "#2B459E", tint: "#E6EAF7", target: 144,
     monthly: [14, 18, 20, 22, 24, 26, 28, 30, 32, 38, 46], since: "Mar 2024", years: "2 Years Active", streak: 10, longest: 10,
     quote: "When one child learns, a whole family moves forward.",
     be: "Teaching one hour a week can change how a child sees their own future.",
@@ -57,7 +69,7 @@ export const STARS: Star[] = [
   },
   {
     slug: "aman-sharma", name: "Aman Sharma", initials: "AS", role: "Cleanliness Volunteer", roleIcon: "broom", cat: "Community",
-    color: "#D8501F", tint: "#FBE6C8", target: 350,
+    color: "#D8501F", tint: "#FBE6C8", target: 144,
     monthly: [10, 12, 16, 18, 20, 22, 24, 26, 28, 30, 36], since: "Jun 2024", years: "1.5 Years Active", streak: 8, longest: 8,
     quote: "A clean kund is a proud kund. We only have to start.",
     be: "Show up with gloves and a smile; the city notices.",
@@ -68,7 +80,7 @@ export const STARS: Star[] = [
   },
   {
     slug: "neha-patel", name: "Neha Patel", initials: "NP", role: "Mental Health Volunteer", roleIcon: "heart", cat: "Mental Health",
-    color: "#C2456B", tint: "#F6D6DE", target: 300,
+    color: "#C2456B", tint: "#F6D6DE", target: 144,
     monthly: [8, 10, 12, 14, 16, 18, 20, 22, 24, 18, 22], since: "Aug 2024", years: "1+ Years Active", streak: 6, longest: 6,
     quote: "Listening is the first step of helping.",
     be: "Open conversations in a classroom can make a student feel less alone.",
@@ -79,7 +91,7 @@ export const STARS: Star[] = [
   },
   {
     slug: "yash-rathore", name: "Yash Rathore", initials: "YR", role: "Environment Volunteer", roleIcon: "leaf", cat: "Environment",
-    color: "#1A7F78", tint: "#DDEDE7", target: 250,
+    color: "#1A7F78", tint: "#DDEDE7", target: 144,
     monthly: [6, 8, 10, 12, 14, 16, 18, 20, 22, 20, 22], since: "Sep 2024", years: "1+ Years Active", streak: 5, longest: 5,
     quote: "Every sapling is a promise to our city.",
     be: "Plant one tree, then go back and water it. That is the whole secret.",
@@ -100,3 +112,29 @@ export const pctOf = (s: Star) => Math.min(100, Math.round((hoursOf(s) / (s.targ
 export const ranked = (list: Star[] = STARS) => [...list].sort((a, b) => hoursOf(b) - hoursOf(a));
 export const rankOf = (s: Star, list: Star[] = STARS) => ranked(list).findIndex((x) => x.slug === s.slug) + 1;
 export const starBySlug = (slug: string, list: Star[] = STARS) => list.find((s) => s.slug === slug);
+
+const MONTH_IDX: Record<string, number> = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+function joinedDate(s: Star): Date | null {
+  if (s.joinedISO) { const d = new Date(s.joinedISO); return isNaN(d.getTime()) ? null : d; }
+  const m = /([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/.exec(s.since || "");
+  const mi = m ? MONTH_IDX[m[1].toLowerCase()] : undefined;
+  return m && mi !== undefined ? new Date(Number(m[2]), mi, 1) : null;
+}
+/** E3 = joined recently · E1 = total hours at/above the E1 threshold · otherwise E2. A level chosen by hand in Sanity always wins. */
+export function levelOf(s: Star, cfg: StarsConfig = DEFAULT_STARS_CONFIG, now: Date = new Date()): Level {
+  if (s.levelOverride) return s.levelOverride;
+  const j = joinedDate(s);
+  if (j) {
+    const months = (now.getFullYear() - j.getFullYear()) * 12 + (now.getMonth() - j.getMonth());
+    if (months < cfg.newMemberMonths) return "E3";
+  }
+  return hoursOf(s) >= cfg.e1MinHours ? "E1" : "E2";
+}
+
+/** Add the honorific only to the two founders; never alter other student/volunteer names. */
+export function founderDisplayName(name: string): string {
+  const normalized = name.trim().replace(/\\s+/g, " ").toLowerCase();
+  if (normalized === "rahul gite" || normalized === "rahul gite sir") return "Rahul Gite Sir";
+  if (normalized === "jayram malakar" || normalized === "jayram malakar sir") return "Jayram Malakar Sir";
+  return name;
+}

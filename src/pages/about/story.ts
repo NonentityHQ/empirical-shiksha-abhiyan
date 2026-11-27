@@ -54,7 +54,7 @@ export const RAHUL = {
     "Engineering Mechanics", "Theory of Machines", "Strength of Materials", "Thermodynamics",
     "Fluid Mechanics", "Machine Design", "Heat and Mass Transfer", "Manufacturing Processes",
   ] as string[],
-  exam: ["Current Affairs", "Statistics", "Mathematics", "Advanced Arithmetic", "Reasoning", "History", "Geography", "Polity"] as string[],
+  exam: ["Current Affairs", "Static GK", "Quantitative Aptitude", "Advanced Mathematics", "Reasoning", "History", "Geography", "Polity"] as string[],
   teaching: [
     { text: "Polytechnic Guest Faculty", note: "Approximately 2 years — exact duration and institution still need confirmation" },
   ] as Detail[],
@@ -93,7 +93,7 @@ export const PILLARS = [
 ] as const;
 
 export const FAQ = [
-  { q: "Who leads Empirical Shiksha Abhiyan Samiti?", a: "The organisation was founded by Rahul Geete, with Jayram Malakar as Co-Founder, supported by a team of 60+ volunteers in Khandwa." },
+  { q: "Who leads Empirical Shiksha Abhiyan Samiti?", a: "The organisation was founded by Rahul Gite Sir, with Jayram Malakar Sir as Co-Founder, supported by a team of 60+ volunteers in Khandwa." },
   { q: "Do you accept donations?", a: "No. Our founders personally cover the organisation’s expenses. We do not request or accept public donations." },
   { q: "What is the Eklavya Batch?", a: "A free, regular academic support programme for students from middle-income and economically disadvantaged families in Khandwa." },
   { q: "How can I become a volunteer?", a: "Send us a message on WhatsApp or through the Contact page. Students, teachers and neighbours who can spare time each week are welcome." },
@@ -113,45 +113,47 @@ export type Card = { icon: IconName; title: string; sub?: string; chips?: string
 export type FounderData = {
   id: "rahul" | "jayram"; side: "l" | "r"; img: string; alt: string; name: string; role: string; tag: string;
   head: [string, string]; intro: string; decor: "books" | "building"; books?: string[]; note?: string;
-  stats: Stat[]; cta?: { label: string; page: "contact" }; panels: Panel[]; cards: Card[];
+  by?: string; stats: Stat[]; cta?: { label: string; page: "contact" }; panels: Panel[]; cards: Card[];
   bottom?: { tag: string; quote: string; chips: { icon: IconName; label: string }[] };
 };
 
 export const RAHUL_F: FounderData = {
-  id: "rahul", side: "l", img: IMG.rahul, alt: "Rahul Geete, Founder", name: "Rahul Geete", role: "Founder",
+  id: "rahul", side: "l", img: IMG.rahul, alt: "Rahul Gite, Founder", name: "Rahul Gite Sir", role: "Founder",
   tag: "Founder's Journey",
   head: ["“Knowledge becomes meaningful when it reaches beyond a career", "and changes someone else’s life.”"],
   intro: "A teacher, mentor and technical specialist who chose to put knowledge and experience to work beyond personal gain — supporting education, cleanliness and environmental care through Empirical Shiksha Abhiyan.",
-  decor: "books", books: ["SSC JE", "RRB JE", "MPPSC AE", "State AE/JE"],
+  decor: "books", books: ["SSC(CGL,CHSL,GD)", "Railway", "MPPSC", "Banking"],
+  by: "— Rahul Sir",
   stats: [
     { icon: "Trophy", big: "12+ years", label: "Competitive Exam Teaching Experience", tone: "yellow" },
-    { icon: "Briefcase", big: "5+ years", label: "Industry and Practical Experience", tone: "blue" },
+    { icon: "Briefcase", big: "2+ years", label: "Industry and Practical Experience", tone: "blue" },
   ],
   cta: { label: "Connect for Guidance", page: "contact" },
   panels: [
-    { icon: "Settings", title: "Engineering Knowledge", sub: "A strong command of foundational and advanced engineering concepts.", items: RAHUL.engineering, mark: "blue" },
+    { icon: "Settings", title: "Academic Experience", sub: "A strong command of foundational and advanced engineering concepts.", items: RAHUL.engineering, mark: "blue" },
     { icon: "Target", title: "Competitive Exam Subjects", sub: "In-depth preparation across the core subjects required for competitive examinations.", items: RAHUL.exam, mark: "orange" },
   ],
   cards: [
-    { icon: "GraduationCap", title: "Competitive Exam Experience", sub: "Focused guidance for technical and state-level competitive examinations.", chips: ["SSC JE", "RRB JE", "MPPSC AE", "State AE/JE"], tone: "blue" },
+    { icon: "GraduationCap", title: "Competitive Exam Experience", sub: "Focused guidance for technical and state-level competitive examinations.", chips: ["SSC(CGL,CHSL,GD)", "Railway", "MPPSC", "Banking"], tone: "blue" },
     { icon: "Users", title: "Student Mentorship", sub: "Experience motivating and guiding thousands of students with sound strategy and consistent support.", tone: "pink" },
     { icon: "Mountain", title: "Our Purpose", sub: "To serve people and nature through education, cleanliness and environmental care — beyond personal interest.", tone: "green" },
   ],
 };
 
 export const JAYRAM_F: FounderData = {
-  id: "jayram", side: "r", img: IMG.jayram, alt: "Jayram Malakar, Co-Founder", name: "Jayram Malakar", role: "Co-Founder",
+  id: "jayram", side: "r", img: IMG.jayram, alt: "Jayram Malakar, Co-Founder", name: "Jayram Malakar Sir", role: "Co-Founder",
   tag: "Co-Founder's Journey",
   head: ["“A child from a small city has as much ability as one from a big city", "— they only need the right direction and practical guidance.”"],
   intro: "A mechanical engineer turned educator, with five years in industry and over ten years of teaching. He believes education is about understanding, not rote learning.",
   decor: "building",
+  by: "— Jayram Sir",
   stats: [
     { icon: "Trophy", big: "10+ years", label: "Teaching Experience", tone: "yellow" },
     { icon: "Briefcase", big: "5 years", label: "Industry Experience, Pithampur", tone: "yellow" },
     { icon: "Users", big: "Since 2017", label: "With Empirical Shiksha Abhiyan", tone: "yellow" },
   ],
   panels: [
-    { icon: "Monitor", title: "Design Software Taught", items: ["AutoCAD", "SolidWorks", "Pro-E", "3ds Max", "Google SketchUp", "Revit Architecture"], two: true, mark: "orange" },
+    { icon: "Monitor", title: "Design Software Knowledge", items: ["AutoCAD", "SolidWorks", "Pro-E", "3ds Max", "Google SketchUp", "Revit Architecture"], two: true, mark: "orange" },
     { icon: "BookOpen", title: "Career Journey", items: [
       "2006–2010: B.E. Mechanical Engineering, Khandwa",
       "2010–2015: Development Engineer, Porwal Auto Components Ltd., Pithampur",

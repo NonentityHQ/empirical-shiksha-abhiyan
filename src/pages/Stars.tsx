@@ -3,7 +3,7 @@ import { AIcon } from "../icons";
 import type { Page } from "../shared";
 import { CountUp } from "../ui";
 import { Bi } from "../lang";
-import { MILESTONES, STARS, hoursOf, pctOf, ranked, type Cat, type Star } from "../stars-data";
+import { LEVELS, MILESTONES, STARS, hoursOf, levelOf, pctOf, ranked, type Cat, type Level, type Star, type StarsConfig, founderDisplayName } from "../stars-data";
 import { useStars } from "../cms";
 
 const TEAL = "#1A7F78";
@@ -63,7 +63,7 @@ export function Leaderboard({ list, openStar, current, title = "Leaderboard", su
               <Medal n={i + 1} />
               <Avatar s={s} size={38} />
               <span className="min-w-0 flex-1">
-                <b className="block truncate font-display text-[15.5px] font-extrabold leading-tight" style={{ color: INK }}>{s.name}</b>
+                <b className="block truncate font-display text-[15.5px] font-extrabold leading-tight" style={{ color: INK }}>{founderDisplayName(s.name)}</b>
                 {bars && <span className="mt-1 block h-2 overflow-hidden rounded-full border border-[#1F2A44]/60 bg-[#F6EAD3]"><span className="fill-grow block h-full rounded-full bg-[#3A7D44]" style={{ width: pctOf(s) + "%" }} /></span>}
               </span>
               <span className="text-right text-[14px] font-bold" style={{ color: INK }}><CountUp value={String(hoursOf(s))} /> hrs{bars && <span className="block text-[12.5px] font-semibold text-slate-500"><CountUp value={pctOf(s) + "%"} /></span>}</span>
@@ -72,6 +72,59 @@ export function Leaderboard({ list, openStar, current, title = "Leaderboard", su
         ))}
       </ol>
     </section>
+  );
+}
+
+/* ---------- Empirical levels: E1 (most hours) · E2 (fewer hours) · E3 (newly joined) ---------- */
+const LEVEL_BG: Record<Level, string> = { E1: "#F4B93E", E2: "#D5D9E2", E3: "#BFE3C9" };
+
+export const LevelBadge = ({ level }: { level: Level }) => (
+  <span className="grid h-7 min-w-[34px] shrink-0 place-items-center rounded-full border-2 border-[#1F2A44] px-1.5 font-display text-[12.5px] font-extrabold text-[#1F2A44]" style={{ background: LEVEL_BG[level] }}>{level}</span>
+);
+
+export function LevelBoard({ list, openStar, current, config }: { list: Star[]; openStar: (slug: string) => void; current?: string; config: StarsConfig }) {
+  // Members are listed A–Z inside each level, so this is a grouping, not a ranking.
+  const groups = LEVELS.filter((l) => l.id === "E1" || (l.id === "E2" && config.showE2) || (l.id === "E3" && config.showE3)).map((l) => ({ l, members: list.filter((s) => levelOf(s, config) === l.id).sort((a, b) => a.name.localeCompare(b.name)) }));
+  return (
+    <section className="card-print p-5">
+      <h3 className="flex items-center gap-2 font-display text-[22px] font-extrabold" style={{ color: INK }}><span className="text-[#EE9B13]"><AIcon n="star" s={26} duo /></span><Bi en="Empirical Levels" hi="एम्पिरिकल लेवल" /></h3>
+      <div className="mt-3 space-y-4">
+        {groups.map(({ l, members }) => (
+          <div key={l.id}>
+            <div className="flex items-center gap-2">
+              <LevelBadge level={l.id} />
+              <b className="font-display text-[15.5px] font-extrabold leading-tight" style={{ color: INK }}><Bi en={l.en} hi={l.hi} /></b>
+              <span className="ml-auto text-[13px] font-bold text-slate-500">{members.length}</span>
+            </div>
+            {members.length === 0 ? (
+              <p className="mt-1.5 pl-1 text-[13px] font-semibold text-slate-400">—</p>
+            ) : (
+              <ul className="mt-1 divide-y divide-dashed divide-[#E9DCC0]">
+                {members.slice(0, 4).map((s) => (
+                  <li key={s.slug}>
+                    <button onClick={() => openStar(s.slug)} className={`flex w-full items-center gap-3 py-2 text-left transition hover:bg-[#FBF3E4] ${current === s.slug ? "bg-[#FBF3E4]" : ""}`}>
+                      <Avatar s={s} size={34} />
+                      <b className="min-w-0 flex-1 truncate font-display text-[15px] font-extrabold leading-tight" style={{ color: INK }}>{founderDisplayName(s.name)}</b>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {members.length > 4 && <p className="mt-1 pl-1 text-[13px] font-semibold text-slate-500">+{members.length - 4} <Bi en="more" hi="और" /></p>}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Levels are always shown. The old ranking leaderboard is added only when it is switched on in Sanity (default: off). */
+export function StarBoards({ list, openStar, current, config }: { list: Star[]; openStar: (slug: string) => void; current?: string; config: StarsConfig }) {
+  return (
+    <div className="space-y-5">
+      <LevelBoard list={list} openStar={openStar} current={current} config={config} />
+      {config.showLeaderboard && <Leaderboard list={list} openStar={openStar} current={current} bars={!current} />}
+    </div>
   );
 }
 
@@ -110,8 +163,9 @@ const CATS: [string, string][] = [["All Stars", "grid"], ["Environment", "leaf"]
 
 export default function Stars({ go, openStar }: { go: (p: Page) => void; openStar: (slug: string) => void }) {
   // Live CMS volunteers + hours ledger. Falls back to static STARS when CMS empty / offline.
-  const { stars: cmsStars, fromCms } = useStars();
-  const source = fromCms && cmsStars.length ? cmsStars : STARS;
+  const { stars: cmsStars, fromCms, config } = useStars();
+  const allStars = fromCms && cmsStars.length ? cmsStars : STARS;
+  const source = config.foundersOnly ? allStars.filter((s) => ["rahul-gite", "jayram-malakar"].includes(s.slug) || ["rahul gite", "jayram malakar"].includes(s.name.trim().toLowerCase())) : allStars;
   const list = useMemo(() => ranked(source), [source]);
   const top = list[0];
   const [cat, setCat] = useState("All Stars");
@@ -172,10 +226,10 @@ export default function Stars({ go, openStar }: { go: (p: Page) => void; openSta
           <div className="relative min-h-[320px] overflow-hidden sm:min-h-[420px]" style={{ background: top.tint }}>
             <svg viewBox="0 0 300 300" className="absolute -left-6 bottom-0 h-[280px] w-[280px]" aria-hidden><path d="M60 250C20 190 40 90 120 50c60-30 130-10 140 50-40-10-80 10-90 50 20 20 10 70-40 90-40 14-60 14-70 10z" fill={top.color} opacity=".85" /></svg>
             <span className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-md border-2 border-[#1F2A44] bg-[#D8501F] px-3 py-1 text-[13px] font-bold text-white"><AIcon n="star" s={15} />Top Contributor</span>
-            {top.photo ? <img src={top.photo} alt={top.name} className="absolute inset-0 z-[1] h-full w-full object-cover object-bottom transition-transform duration-500 group-hover:scale-[1.02]" /> : <span className="absolute inset-0 grid place-items-center"><Avatar s={top} size={150} /></span>}
+            {top.photo ? <img src={top.photo} alt={top.name} className="absolute inset-x-0 bottom-0 z-[1] mx-auto h-auto max-h-full w-full max-w-[300px] object-contain object-bottom transition-transform duration-500 group-hover:scale-[1.02]" /> : <span className="absolute inset-0 grid place-items-center"><Avatar s={top} size={150} /></span>}
           </div>
           <div className="p-5 sm:p-6">
-            <div className="flex items-start justify-between gap-2"><h2 className="font-display text-[34px] font-extrabold leading-none" style={{ color: INK }}>{top.name}</h2><span className="text-[#EE9B13]"><AIcon n="crown" s={34} duo /></span></div>
+            <div className="flex items-start justify-between gap-2"><h2 className="font-display text-[34px] font-extrabold leading-none" style={{ color: INK }}>{founderDisplayName(top.name)}</h2><span className="text-[#EE9B13]"><AIcon n="crown" s={34} duo /></span></div>
             <div className="mt-2 flex items-center gap-2 text-[16px] font-bold" style={{ color: top.color }}><AIcon n={top.roleIcon} s={20} />{top.role}</div>
             <p className="mt-3 flex gap-2 text-[16.5px] leading-[1.5]" style={{ color: INK }}><span className="font-display text-4xl font-extrabold leading-none" style={{ color: CHILLI }}>“</span>{top.quote}”</p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -193,7 +247,7 @@ export default function Stars({ go, openStar }: { go: (p: Page) => void; openSta
             </div>
           </div>
         </article>
-        <Leaderboard list={list} openStar={openStar} />
+        <StarBoards list={list} openStar={openStar} config={config} />
       </section>
 
       {/* ===== Filters ===== */}
@@ -218,7 +272,7 @@ export default function Stars({ go, openStar }: { go: (p: Page) => void; openSta
             return (
               <article key={s.slug} onClick={() => openStar(s.slug)} onKeyDown={(e) => e.key === "Enter" && openStar(s.slug)} role="link" tabIndex={0} className="card-print group cursor-pointer overflow-hidden" aria-label={`Open ${s.name}'s profile`}>
                 <div className="relative grid h-[116px] place-items-center border-b-2 border-[#1F2A44]" style={{ background: s.tint }}>
-                  <span className="absolute left-2.5 top-2.5 grid h-8 min-w-8 place-items-center rounded-md border-2 border-[#1F2A44] bg-[#FFFDF7] px-1.5 font-display text-[14px] font-extrabold" style={{ color: INK }}>#{r}</span>
+                  <span className="absolute left-2.5 top-2.5 grid h-8 min-w-8 place-items-center rounded-md border-2 border-[#1F2A44] bg-[#FFFDF7] px-1.5 font-display text-[14px] font-extrabold" style={{ color: INK }}>{levelOf(s, config)}{config.showLeaderboard ? ` · #${r}` : ""}</span>
                   <span className="transition duration-300 group-hover:scale-110"><Avatar s={s} size={78} ring /></span>
                 </div>
                 <div className="p-4">

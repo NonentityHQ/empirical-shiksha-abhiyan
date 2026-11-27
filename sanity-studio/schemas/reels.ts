@@ -39,12 +39,12 @@ const PAGES = [
 
 const instagramUrl = (Rule: any) =>
   Rule.required().uri({scheme: ['https']}).custom((v?: string) =>
-    !v || /instagram\.com\/(reel|reels|p|tv)\/[A-Za-z0-9_-]+/.test(v) ? true : 'Paste an Instagram reel link, e.g. https://www.instagram.com/reel/XXXXXXXX/')
+    !v || /instagram\.com\/(reel|reels|p|tv)\/[A-Za-z0-9_-]+/.test(v) || /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(v) ? true : 'Paste an Instagram reel link (https://www.instagram.com/reel/XXXXXXXX/) or a direct .mp4 video link')
 
 const reelItem = {
   type: 'object',
   fields: [
-    {name: 'url', title: 'Instagram reel link', type: 'url', validation: instagramUrl},
+    {name: 'url', title: 'Instagram reel link or direct .mp4 video link', type: 'url', validation: instagramUrl},
     {name: 'note', title: 'Note for yourself (optional, not shown on website)', type: 'string'},
     {name: 'visible', title: 'Show on website', type: 'boolean', initialValue: true},
   ],

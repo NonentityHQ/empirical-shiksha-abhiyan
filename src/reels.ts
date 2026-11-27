@@ -39,7 +39,21 @@ export const BUILT_IN_REEL_URLS = [
 ] as const;
 
 export type ReelPage = "home" | "gallery" | "success" | "shiksha" | "swachhata" | "paryavaran" | "swasthya";
-export type Reel = { code: string; url: string };
+export type Reel = { code: string; url: string; video?: string };
+
+/* ------------------------------------------------------------------
+   PLAY EVERY REEL INSIDE THE WEBSITE
+   Instagram only lets some reels play inside an embed. For the others the
+   embed just shows a thumbnail that opens Instagram. To make such a reel
+   play on the site itself, put its video file in  public/reels/  and list it
+   here (reel code → file). Files up to ~25 MB each work on Cloudflare Pages.
+   You can also paste a direct video link (.mp4) in Sanity → Instagram Reels.
+------------------------------------------------------------------- */
+export const LOCAL_REEL_VIDEOS: Record<string, string> = {
+  // "DU28BwwjWkT": "/reels/DU28BwwjWkT.mp4",
+};
+
+const VIDEO_RE = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
 
 /** Accepts a full Instagram URL (with or without tracking params) or a bare reel code. */
 export function reelCode(input: string): string | null {
@@ -50,8 +64,14 @@ export function reelCode(input: string): string | null {
 }
 
 export const toReel = (input: string): Reel | null => {
-  const code = reelCode(input);
-  return code ? { code, url: `https://www.instagram.com/reel/${code}/` } : null;
+  const s = (input || "").trim();
+  if (/^(https?:\/\/|\/)/i.test(s) && VIDEO_RE.test(s)) {
+    let h = 0;
+    for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return { code: `v${h.toString(36)}`, url: s, video: s };
+  }
+  const code = reelCode(s);
+  return code ? { code, url: `https://www.instagram.com/reel/${code}/`, video: LOCAL_REEL_VIDEOS[code] } : null;
 };
 
 const dedupe = (list: Reel[]) => {

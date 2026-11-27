@@ -47,3 +47,15 @@ Once `VITE_SANITY_PROJECT_ID` is set and content is published:
 2. Fill `site-settings`, page singletons, volunteers, reports, initiatives.
 3. Publish and QA every route.
 4. Hand only the Sanity dashboard to the NGO client — no React/GitHub needed for day-to-day content.
+
+
+## Our Stars — current launch settings
+
+Open **Our Stars - Levels & Leaderboard**:
+- **Show only the two founders for now** stays ON for the current launch. Turn it OFF when you are ready to publish other candidates.
+- **Show E2 candidates** and **Show E3 candidates** stay OFF by default. Switch either ON when that level should appear publicly. E1 remains visible.
+- E1 / E2 / E3 assignment still follows each volunteer's override or the automatic hour / joining-date rules.
+
+## Success Stories — edit the cards
+
+Open **Success Stories — Cards** in the left navigation. Edit each person's name, role, optional badge, photo, quote and card highlights; drag cards to reorder. The website keeps its built-in fallback cards if the Sanity document has not been published or has no cards yet.

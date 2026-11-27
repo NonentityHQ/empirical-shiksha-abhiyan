@@ -1,1 +1,7 @@
-node_modules\n.dist\n.sanity\n.env\nimage-asset-map.json\n
+node_modules
+dist
+.sanity
+.env
+.env.*
+!.env.example
+image-asset-map.json
