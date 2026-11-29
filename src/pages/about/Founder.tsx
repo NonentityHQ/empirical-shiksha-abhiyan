@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { BarChart3, BookOpen, Briefcase, Check, GraduationCap, Mountain, Monitor, Settings, Target, Trophy, Users } from "lucide-react";
 import type { Page } from "../../shared";
 import { Flag, Img, Words, vars } from "./bits";
+import { useLang } from "../../lang";
 import { SHOW_UNCONFIRMED, type FounderData, type IconName } from "./story";
 
 const ICON: Record<IconName, typeof Settings> = { Settings, Target, BookOpen, Users, GraduationCap, Trophy, Briefcase, Mountain, Monitor, BarChart3 };
@@ -19,10 +20,65 @@ const Building = () => (
   </svg>
 );
 
+
+/**
+ * Fit-to-screen: every size on a founder page is a multiple of --u. Start from the viewport-based
+ * size, then shrink --u in small steps until the content really fits the screen. This makes the page
+ * correct on any laptop (13", 14", 15", 16") and in Hindi/Marathi (longer text) without clipping.
+ * (.fd-probe only switches the layout to natural height while measuring; nothing is painted in between.)
+ */
+function useFit(ref: RefObject<HTMLElement | null>, vw: number, vh: number) {
+  const lang = useLang();
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    let timer = 0;
+    const run = () => {
+      const main = root.querySelector<HTMLElement>(".fd-main");
+      if (!main || !root.closest(".film")?.classList.contains("is-desk")) { root.style.removeProperty("--u"); return; }
+      const cs = getComputedStyle(root);
+      const base = Math.min((vw * window.innerWidth) / 100, (vh * window.innerHeight) / 100);
+      const room = () => root.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const boxes = Array.from(root.querySelectorAll<HTMLElement>(".fd-panel, .fd-card"));
+      // true only when everything REALLY fits at the current --u
+      const fits = () => {
+        root.classList.add("fd-probe"); // natural height of the whole content
+        const natural = main.offsetHeight <= room();
+        root.classList.remove("fd-probe");
+        if (!natural) return false;
+        // real layout: no card content spilling out of its card (offset* ignores animation transforms)
+        const spill = boxes.some((b) => { const l = b.lastElementChild as HTMLElement | null; return !!l && l.offsetTop + l.offsetHeight > b.clientHeight + 2; });
+        if (spill) return false;
+        // real layout: nothing may end below the bottom of the screen (offsetTop chain = layout, no animation transforms)
+        const top = (el: HTMLElement) => { let y = 0; let n: HTMLElement | null = el; while (n) { y += n.offsetTop; n = n.offsetParent as HTMLElement | null; } return y; };
+        const limit = top(root) + root.clientHeight - 2;
+        const items = [...boxes, main.lastElementChild as HTMLElement | null].filter(Boolean) as HTMLElement[];
+        return !items.some((el) => top(el) + el.offsetHeight > limit);
+      };
+      // start bigger than before (text was too small on wide screens) and shrink until it fits
+      let u = Math.min(base * 1.4, 26);
+      for (let i = 0; i < 80 && u > 6.5; i++) {
+        root.style.setProperty("--u", `${u}px`);
+        if (fits()) break;
+        u *= 0.975;
+      }
+    };
+    const later = () => { window.clearTimeout(timer); timer = window.setTimeout(run, 80); };
+    run();
+    window.addEventListener("resize", later);
+    window.addEventListener("load", later);
+    document.fonts?.ready.then(later);
+    const t2 = window.setTimeout(run, 400); // after gsap matchMedia has toggled .is-desk
+    return () => { window.clearTimeout(timer); window.clearTimeout(t2); window.removeEventListener("resize", later); window.removeEventListener("load", later); root.style.removeProperty("--u"); };
+  }, [ref, vw, vh, lang]);
+}
+
 export default function Founder({ f, go, h, children }: { f: FounderData; go: (p: Page) => void; h: string; children?: ReactNode }) {
+  const stage = useRef<HTMLDivElement>(null);
+  useFit(stage, f.side === "r" ? 0.98 : 1.04, f.side === "r" ? 1.48 : 1.6);
   return (
     <section data-scene={f.id} data-tone="paper" className={`scene pin fd-scene fd-${f.side}`} style={vars({ "--h": h })} aria-label={`${f.name} — ${f.role}`}>
-      <div className="stage fd">
+      <div className="stage fd" ref={stage}>
         <p className="fd-stick"><span>{f.tag}</span></p>
         <figure className="fd-portrait" data-slide={f.side}>
           <span className="fd-halo" aria-hidden />
@@ -39,7 +95,12 @@ export default function Founder({ f, go, h, children }: { f: FounderData; go: (p
             </div>
             <div className="fd-side">
               {f.decor === "books" ? (
-                <div className="fd-decor fd-books" aria-hidden>{f.books?.map((b) => <span className="book hand" key={b}>{b}</span>)}</div>
+                <>
+                  <div className="fd-teachcard" aria-hidden>
+                    <b className="hand">Teacher &amp; Mentor</b>
+                  </div>
+                  <div className="fd-decor fd-books" aria-hidden>{f.books?.map((b) => <span className="book hand" key={b}>{b}</span>)}</div>
+                </>
               ) : <Building />}
               {f.note && <p className="fd-note" data-k><span>{f.note}</span></p>}
             </div>

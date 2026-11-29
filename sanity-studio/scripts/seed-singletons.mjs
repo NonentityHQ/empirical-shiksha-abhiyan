@@ -28,6 +28,10 @@ for (const [pageKey, pageTitle] of pages) {
   })
 }
 
+for (const area of ['shiksha', 'swachhata', 'paryavaran', 'swasthya', 'rally']) {
+  await client.createIfNotExists({_id: `album-${area}`, _type: 'galleryAlbum', area, photos: []})
+}
+
 await client.createIfNotExists({
   _id: 'site-settings',
   _type: 'siteSettings',

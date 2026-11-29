@@ -7,6 +7,7 @@ import { CountUp } from "../ui";
 import Art from "./Art";
 import ReelsCarousel from "../ReelsCarousel";
 import type { ReelPage } from "../reels";
+import { useAlbums, type AlbumArea } from "../cms";
 
 const NAVY = "#1F2A44";
 const ORANGE = "#EE9B13";
@@ -192,7 +193,15 @@ const Leafy = ({ c, className, style }: { c: string; className?: string; style?:
 export default function InitiativeDetail({ id, goBack }: { id: string; goBack: () => void }) {
   const pg = PAGES[id] ?? PAGES.shiksha;
   const [filter, setFilter] = useState("All");
-  const items = useMemo(() => pg.gallery.filter((g) => filter === "All" || g.tags.includes(filter)), [pg, filter]);
+  const cms = useAlbums();
+  const areaKey = (PAGES[id] ? id : "shiksha") as AlbumArea;
+  /* Photos uploaded in Sanity (Photo Albums) for this area are ADDED after the built-in ones; nothing built-in is removed. */
+  const items = useMemo(() => {
+    const own = [...(cms[areaKey] || []), ...(areaKey === "swachhata" ? cms.rally : [])];
+    const extra = own.filter((p, i) => own.findIndex((q) => q.src === p.src) === i && !pg.gallery.some((g) => g.img === p.src))
+      .map((p) => ({ t: p.caption || pg.title, img: p.src, tags: [] as string[], pos: undefined as string | undefined }));
+    return [...pg.gallery, ...extra].filter((g) => filter === "All" || g.tags.includes(filter));
+  }, [pg, filter, cms, areaKey]);
   const m = !!pg.mental;
   const wrap = "mx-auto max-w-[1320px] px-4 sm:px-7";
 
@@ -323,7 +332,7 @@ export default function InitiativeDetail({ id, goBack }: { id: string; goBack: (
         </div>
         <div key={filter} className="mt-5 columns-1 gap-3 sm:columns-2 lg:columns-3 [column-fill:_balance]">
           {items.map((g) => (
-            <figure key={g.t} className="group relative mb-3 break-inside-avoid overflow-hidden rounded-2xl bg-[#FBF3E4] shadow-lg shadow-slate-300/40">
+            <figure key={g.img} className="group relative mb-3 break-inside-avoid overflow-hidden rounded-2xl bg-[#FBF3E4] shadow-lg shadow-slate-300/40">
               <img src={g.img} alt={g.t} loading="lazy" decoding="async" className="block h-auto w-full object-contain transition duration-500 group-hover:scale-[1.02]" style={{ objectPosition: g.pos }} />
               {pg.captions && <figcaption className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full bg-black/65 px-3 py-1.5 text-[12px] font-bold text-white"><AIcon n={pg.capIcon} s={15} />{g.t}</figcaption>}
             </figure>

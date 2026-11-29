@@ -559,6 +559,49 @@ export function useInitiatives(): { initiatives: CmsInitiative[]; loading: boole
 }
 
 
+/* ========================= PHOTO ALBUMS =========================
+   One Sanity "album" per area (Education, Cleanliness, Environment, Mental Health,
+   Rallies). Photos dropped into an album show up automatically on the Gallery page
+   (under that category) AND on that initiative's own page. Built-in photos are never
+   removed - CMS photos are only ADDED on top. */
+export type AlbumArea = "shiksha" | "swachhata" | "paryavaran" | "swasthya" | "rally";
+export type AlbumPhoto = { src: string; caption: string };
+export type CmsAlbums = Record<AlbumArea, AlbumPhoto[]>;
+const EMPTY_ALBUMS = (): CmsAlbums => ({ shiksha: [], swachhata: [], paryavaran: [], swasthya: [], rally: [] });
+const ALBUMS_QUERY = `*[_type == "galleryAlbum"]{ "area": select(defined(area) => area, string::split(_id, "album-")[1]), "photos": photos[]{"url": asset->url, alt, caption} }`;
+let albumsPromise: Promise<CmsAlbums> | null = null;
+function loadAlbums(): Promise<CmsAlbums> {
+  if (!albumsPromise) {
+    albumsPromise = sanityFetch<any[]>(ALBUMS_QUERY)
+      .then((rows) => {
+        const out = EMPTY_ALBUMS();
+        for (const row of rows || []) {
+          const key = row?.area as AlbumArea;
+          if (!(key in out)) continue;
+          for (const ph of row.photos || []) {
+            if (!ph?.url) continue;
+            out[key].push({ src: optimise(ph.url, 1400), caption: ph.caption || ph.alt || "" });
+          }
+        }
+        return out;
+      })
+      .catch(() => { albumsPromise = null; return EMPTY_ALBUMS(); })
+      .then((v) => v ?? EMPTY_ALBUMS());
+  }
+  return albumsPromise;
+}
+export function useAlbums(): CmsAlbums {
+  const [albums, setAlbums] = useState<CmsAlbums>(EMPTY_ALBUMS);
+  useEffect(() => {
+    if (!cmsEnabled) return;
+    let live = true;
+    loadAlbums().then((a) => { if (live) setAlbums(a); });
+    return () => { live = false; };
+  }, []);
+  return albums;
+}
+
+
 /* ========================= SUCCESS STORIES =========================
    Editable review cards. An empty/unpublished Sanity document deliberately
    keeps the local fallback cards visible instead of blanking the page.

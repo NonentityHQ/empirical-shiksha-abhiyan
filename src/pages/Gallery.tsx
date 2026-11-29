@@ -1,10 +1,11 @@
 import { Bi, OnlyHi } from "../lang";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { PageHero } from "../shared";
 import { LeafBranch } from "../decor";
 import ReelsCarousel from "../ReelsCarousel";
-import { ALBUMS, CAT_LABEL, GALLERY, type GalleryCat, type GalleryPhoto } from "../galleryData";
+import { CAT_LABEL, withCms, type GalleryCat, type GalleryPhoto } from "../galleryData";
+import { useAlbums } from "../cms";
 
 type AreaKey = "shiksha" | "swachhata" | "paryavaran" | "swasthya";
 
@@ -210,7 +211,6 @@ const SECTIONS: {
   },
 ];
 
-const COUNT = (k: AreaKey) => ALBUMS[k].length;
 
 /* ---- Lightbox + grid shared by album pages and the "All Photos" section ---- */
 function Lightbox({ photos, index, onClose, onMove }: { photos: GalleryPhoto[]; index: number; onClose: () => void; onMove: (d: number) => void }) {
@@ -259,7 +259,7 @@ function PhotoGrid({ photos }: { photos: GalleryPhoto[] }) {
   );
 }
 
-function AllPhotos() {
+function AllPhotos({ GALLERY }: { GALLERY: GalleryPhoto[] }) {
   const [cat, setCat] = useState<GalleryCat | "all">("all");
   const shown = cat === "all" ? GALLERY : GALLERY.filter((p) => p.cat === cat);
   const chip = (active: boolean) => `h-10 rounded-full px-4 text-[13px] font-bold transition ${active ? "bg-ink text-white shadow" : "bg-white text-slate-700 ring-1 ring-black/10 hover:bg-slate-50"}`;
@@ -290,6 +290,9 @@ function getAreaFromHash(): AreaKey | null {
 
 export default function Gallery() {
   const [area, setArea] = useState<AreaKey | null>(getAreaFromHash);
+  const cms = useAlbums();
+  const { gallery: GALLERY, albums: ALBUMS } = useMemo(() => withCms(cms), [cms]);
+  const COUNT = (k: AreaKey) => ALBUMS[k].length;
 
   useEffect(() => {
     const on = () => setArea(getAreaFromHash());
@@ -490,7 +493,7 @@ export default function Gallery() {
         ))}
       </div>
       <ReelsCarousel page="gallery" />
-      <AllPhotos />
+      <AllPhotos GALLERY={GALLERY} />
     </>
   );
 }

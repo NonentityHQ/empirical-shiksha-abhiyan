@@ -4,6 +4,7 @@
  * until a reviewed Marathi line is added here. Names stay untranslated.
  */
 const MR: Record<string, string> = {
+  "Teacher & Mentor": "शिक्षक आणि मार्गदर्शक",
   "Home": "मुख्यपृष्ठ", "About": "आमच्याबद्दल", "About Us": "आमच्याबद्दल", "Impact": "आमचा प्रभाव",
   "Our Stars": "आमचे तारे", "Gallery": "छायाचित्र दालन", "Success Stories": "यशोगाथा",
   "Contact Us": "संपर्क साधा", "Contact": "संपर्क", "Reports": "अहवाल", "Menu": "मेनू",

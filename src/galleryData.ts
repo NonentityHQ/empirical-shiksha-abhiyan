@@ -3,13 +3,14 @@
    To add a photo: drop the .webp into public/images/gallery/ and add a
    line below. `cat` decides which filter / album it appears in.
 ------------------------------------------------------------------- */
-export type GalleryCat = "shiksha" | "swachhata" | "paryavaran" | "rally";
+export type GalleryCat = "shiksha" | "swachhata" | "paryavaran" | "swasthya" | "rally";
 export type GalleryPhoto = { src: string; caption: string; cat: GalleryCat; area?: ("shiksha" | "swachhata" | "paryavaran" | "swasthya")[] };
 
 export const CAT_LABEL: Record<GalleryCat, { en: string; hi: string }> = {
   shiksha: { en: "Team & Education", hi: "टीम और शिक्षा" },
   swachhata: { en: "Cleanliness Drives", hi: "स्वच्छता अभियान" },
   paryavaran: { en: "Trees & Water", hi: "पेड़ और जल स्रोत" },
+  swasthya: { en: "Mental Health", hi: "मानसिक स्वास्थ्य" },
   rally: { en: "Awareness Rallies", hi: "जागरूकता रैली" },
 };
 
@@ -82,3 +83,22 @@ export const ALBUMS = {
   paryavaran: GALLERY.filter((p) => p.cat === "paryavaran"),
   swasthya: [] as GalleryPhoto[], // no real awareness-session photos yet — page shows a "coming soon" note
 };
+
+/* Built-in photos + whatever was uploaded to the Sanity albums (CMS photos are only ever added, never replace). */
+export type Albums = typeof ALBUMS;
+export function withCms(cms: Record<"shiksha" | "swachhata" | "paryavaran" | "swasthya" | "rally", { src: string; caption: string }[]>): { gallery: GalleryPhoto[]; albums: Albums } {
+  const seen = new Set(GALLERY.map((p) => p.src));
+  const extra: GalleryPhoto[] = [];
+  const albums: Albums = { shiksha: [...ALBUMS.shiksha], swachhata: [...ALBUMS.swachhata], paryavaran: [...ALBUMS.paryavaran], swasthya: [...ALBUMS.swasthya] };
+  (Object.keys(cms) as (keyof typeof cms)[]).forEach((k) => {
+    for (const ph of cms[k]) {
+      if (seen.has(ph.src)) continue;
+      seen.add(ph.src);
+      const item: GalleryPhoto = { src: ph.src, caption: ph.caption || CAT_LABEL[k].en, cat: k };
+      extra.push(item);
+      if (k === "rally") albums.swachhata.push(item); // same rule as the built-in albums (rallies sit with Cleanliness)
+      else albums[k].push(item);
+    }
+  });
+  return { gallery: [...GALLERY, ...extra], albums };
+}

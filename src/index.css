@@ -32,6 +32,12 @@
 :root { --paper: #FBF3E4; --card: #FFFDF7; --ink: #1F2A44; --marigold: #EE9B13; --chilli: #D8501F; --neel: #2B459E; --leaf: #3A7D44; }
 
 html { scroll-behavior: smooth; color-scheme: only light; background-color: #FBF3E4; }
+/* Laptop scaling: 16" screens (>=1600px) keep the 16px design size. 13-15" laptops (1024-1599px) scale
+   every rem-based size (Tailwind spacing, widths, text) down gently, so cards and text keep the same
+   proportions instead of looking oversized. Never below 14px. */
+@media (min-width: 1024px) and (max-width: 1599.98px) {
+  html { font-size: clamp(14px, 1vw, 16px); }
+}
 body, #root { color-scheme: only light; min-height: 100%; }
 body {
   font-family: var(--font-body);

@@ -75,6 +75,7 @@ export default defineConfig({
                 : [],
             }),
           }),
+          galleryAlbum: defineLocations({message: 'Photos added here appear on the Gallery page and on the matching initiative page.', tone: 'positive'}),
           milestoneSettings: defineLocations({message: 'Milestones are shown on the Our Stars experience.', tone: 'positive'}),
         },
       },
@@ -88,5 +89,13 @@ export default defineConfig({
       component: BulkHoursTool,
     },
   ],
+  // Single-copy documents (pages, albums, settings) are opened from the menu - hide them from the "+ Create" list
+  // so nobody makes a duplicate by accident.
+  document: {
+    newDocumentOptions: (prev, {creationContext}) =>
+      creationContext.type === 'global'
+        ? prev.filter((t) => !['pageContent', 'siteSettings', 'galleryAlbum', 'reelsSection', 'beforeAfterSection', 'successStoriesSettings', 'milestoneSettings', 'starsSettings'].includes(t.templateId))
+        : prev,
+  },
   schema: {types: schemaTypes},
 })

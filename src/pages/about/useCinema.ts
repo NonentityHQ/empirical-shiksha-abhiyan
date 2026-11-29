@@ -200,7 +200,7 @@ export function useCinema(ref: RefObject<HTMLElement | null>) {
     const mm = gsap.matchMedia();
     const ctx = gsap.context(() => {
       mm.add(
-        { desk: "(min-width: 1100px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)", mob: "(not ((min-width: 1100px) and (min-height: 680px))) and (prefers-reduced-motion: no-preference)" },
+        { desk: "(min-width: 1000px) and (min-height: 540px) and (prefers-reduced-motion: no-preference)", mob: "(not ((min-width: 1000px) and (min-height: 540px))) and (prefers-reduced-motion: no-preference)" },
         (c) => {
           const desk = !!c.conditions?.desk;
           root.classList.add("is-cinema");

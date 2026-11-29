@@ -224,6 +224,7 @@ const HI: Record<string, string> = {
   "Skills have meaning when they serve society": "कौशल का महत्व तब है, जब वे समाज के काम आएँ",
   "and give something back to nature.": "और प्रकृति को कुछ लौटाएँ।",
   "A teacher, mentor and technical specialist who chose to put knowledge and experience to work beyond personal gain — supporting education, cleanliness and environmental care through Empirical Shiksha Abhiyan.": "एक शिक्षक, मार्गदर्शक और तकनीकी विशेषज्ञ, जिन्होंने निजी लाभ से आगे बढ़कर अपने ज्ञान और अनुभव को शिक्षा, स्वच्छता तथा पर्यावरण संरक्षण के लिए समर्पित किया।",
+  "Teacher & Mentor": "शिक्षक एवं मार्गदर्शक",
   "Connect for Guidance": "मार्गदर्शन के लिए संपर्क करें",
   "Academic Experience": "अकादमिक अनुभव",
   "A strong command of foundational and advanced engineering concepts.": "इंजीनियरिंग की मूलभूत और उन्नत अवधारणाओं पर मजबूत पकड़।",

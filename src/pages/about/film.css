@@ -3004,3 +3004,157 @@
 @media (max-width: 899.98px) {
   .film .fd-stick span { min-width: 15rem; font-size: clamp(1.7rem, 5vw, 2.1rem); }
 }
+
+
+/* =====================================================================
+   v31 — founder pages (Rahul Sir / Jayram Sir)
+   1. "Founder's Journey" sticky note sits NEXT TO THE HEAD (inside the photo column),
+      tilted, and can never run over the headline words.
+   2. Everything scales with --u; Founder.tsx shrinks --u until the page fits the screen
+      (so no card falls off the bottom on 13"/14"/15" laptops or with longer Hindi text).
+   3. Teacher badge above the exam "books".
+   ===================================================================== */
+/* while Founder.tsx measures: natural height, no clipping */
+.film.is-desk .fd.fd-probe .fd-main {
+  height: auto !important;
+  grid-template-rows: none !important;
+}
+
+.film.is-desk .fd.fd-probe .fd-panels,
+.film.is-desk .fd.fd-probe .fd-cards,
+.film.is-desk .fd.fd-probe .fd-panel,
+.film.is-desk .fd.fd-probe .fd-card {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+/* desktop: explicit columns so the note can share the photo's cell */
+.film.is-desk .fd-scene.fd-l .fd .fd-portrait { grid-column: 1; grid-row: 1; }
+.film.is-desk .fd-scene.fd-l .fd .fd-main { grid-column: 2; grid-row: 1; }
+.film.is-desk .fd-scene .fd .fd-portrait { z-index: 1; }
+
+.film.is-desk .fd-scene .fd .fd-stick {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  justify-self: start;
+  margin: calc(var(--u) * 1.4) 0 0 calc(var(--u) * .4);
+  max-width: 100%;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.film.is-desk .fd-scene.fd-r .fd .fd-stick {
+  grid-column: 2;
+  justify-self: end;
+  margin: calc(var(--u) * 1.4) calc(var(--u) * .4) 0 0;
+}
+
+.film.is-desk .fd-scene .fd .fd-stick span {
+  min-width: 0;
+  white-space: nowrap;
+  font-size: calc(var(--u) * 1.75);
+  padding: calc(var(--u) * .6) calc(var(--u) * 1.3);
+  transform: rotate(-8deg);
+}
+
+.film.is-desk .fd-scene.fd-r .fd .fd-stick span {
+  transform: rotate(7deg);
+}
+
+
+/* v32 — bigger "Founder's Journey" note (scales to the photo column, never wider than it)
+   and a proper teacher card above the exam "books". */
+.film.is-desk .fd-scene .fd .fd-stick {
+  justify-self: stretch;
+  container-type: inline-size;
+  margin-top: calc(var(--u) * 1.2);
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.film.is-desk .fd-scene .fd .fd-stick span {
+  max-width: 96cqw;
+  font-size: min(calc(var(--u) * 3.1), 7.4cqw);
+  padding: .55em 1.1em;
+  box-shadow: 0 12px 22px -12px rgba(0, 0, 0, .4);
+}
+
+.film.is-desk .fd-scene.fd-l .fd .fd-stick span { margin-left: 2cqw; }
+.film.is-desk .fd-scene.fd-r .fd .fd-stick { text-align: right; }
+.film.is-desk .fd-scene.fd-r .fd .fd-stick span { margin-right: 2cqw; }
+
+.film .fd-teachcard {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  justify-self: end;
+  padding: .45rem .8rem .45rem .5rem;
+  background: #FFFDF5;
+  border: 2px dashed rgba(43, 69, 158, .4);
+  border-radius: 1rem;
+  box-shadow: 0 10px 18px -12px rgba(31, 42, 68, .5);
+  transform: rotate(1.6deg);
+  color: #1F2A44;
+}
+
+.film .fd-teachcard svg {
+  width: 5.6rem;
+  height: auto;
+  flex: none;
+}
+
+.film .fd-teachcard b {
+  font-size: 1.15rem;
+  line-height: 1.15;
+  max-width: 7rem;
+}
+
+.film.is-desk .fd-teachcard {
+  gap: calc(var(--u) * .6);
+  padding: calc(var(--u) * .4) calc(var(--u) * .9) calc(var(--u) * .4) calc(var(--u) * .5);
+  border-radius: calc(var(--u) * 1.1);
+}
+
+.film.is-desk .fd-teachcard svg { width: calc(var(--u) * 6.8); }
+.film.is-desk .fd-teachcard b { font-size: calc(var(--u) * 1.4); max-width: calc(var(--u) * 8); }
+
+/* v33 — teacher card is words only (no drawing) */
+.film .fd-teachcard { padding: .5rem 1.1rem; transform: rotate(1.6deg); }
+.film .fd-teachcard b { max-width: none; white-space: nowrap; font-size: 1.3rem; }
+.film.is-desk .fd-teachcard { padding: calc(var(--u) * .55) calc(var(--u) * 1.3); }
+.film.is-desk .fd-teachcard b { max-width: none; white-space: nowrap; font-size: calc(var(--u) * 1.6); }
+
+/* v34 — Jayram Sir's note vanished: the older ".fd-r" rule (justify-self:end) beat the new stretch,
+   so the size-contained note collapsed to 0 width. Stretch it on this side too. */
+.film.is-desk .fd-scene.fd-r .fd .fd-stick {
+  justify-self: stretch;
+  width: auto;
+  min-width: 0;
+}
+
+/* v36 — cards are positioned boxes so Founder.tsx can measure their content reliably */
+.film.is-desk .fd-panel, .film.is-desk .fd-card { position: relative; }
+
+/* v37 — teacher card straight (no tilt); Jayram Sir page: bigger, easier-to-read text inside the cards
+   (Founder.tsx then shrinks --u only if the screen cannot hold it) */
+.film .fd-teachcard { transform: none; }
+
+.film.is-desk .fd-scene.fd-r .fd .fd-panel ul>li,
+.film.is-desk .fd-scene.fd-r .fd .fd-card .fd-item {
+  font-size: calc(var(--u) * 1.22);
+  line-height: 1.4;
+}
+
+.film.is-desk .fd-scene.fd-r .fd .fd-panel h3,
+.film.is-desk .fd-scene.fd-r .fd .fd-card h3 {
+  font-size: calc(var(--u) * 1.6);
+}
+
+.film.is-desk .fd-scene.fd-r .fd .fd-card>p {
+  font-size: calc(var(--u) * 1.2);
+}
