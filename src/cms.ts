@@ -563,12 +563,21 @@ export function useInitiatives(): { initiatives: CmsInitiative[]; loading: boole
    One Sanity "album" per area (Education, Cleanliness, Environment, Mental Health,
    Rallies). Photos dropped into an album show up automatically on the Gallery page
    (under that category) AND on that initiative's own page. Built-in photos are never
-   removed - CMS photos are only ADDED on top. */
+   removed - CMS photos are only ADDED on top. Each album can also carry a section
+   time-frame and YouTube videos that embed next to the photos. */
 export type AlbumArea = "shiksha" | "swachhata" | "paryavaran" | "swasthya" | "rally";
-export type AlbumPhoto = { src: string; caption: string };
-export type CmsAlbums = Record<AlbumArea, AlbumPhoto[]>;
-const EMPTY_ALBUMS = (): CmsAlbums => ({ shiksha: [], swachhata: [], paryavaran: [], swasthya: [], rally: [] });
-const ALBUMS_QUERY = `*[_type == "galleryAlbum"]{ "area": select(defined(area) => area, string::split(_id, "album-")[1]), "photos": photos[]{"url": asset->url, alt, caption} }`;
+export type AlbumPhoto = { src: string; caption: string; date?: string };
+export type AlbumVideo = { url: string; title?: string };
+export type AlbumSection = { photos: AlbumPhoto[]; videos: AlbumVideo[]; sectionDate?: string };
+export type CmsAlbums = Record<AlbumArea, AlbumSection>;
+const EMPTY_ALBUMS = (): CmsAlbums => ({
+  shiksha: { photos: [], videos: [] },
+  swachhata: { photos: [], videos: [] },
+  paryavaran: { photos: [], videos: [] },
+  swasthya: { photos: [], videos: [] },
+  rally: { photos: [], videos: [] },
+});
+const ALBUMS_QUERY = `*[_type == "galleryAlbum"]{ "area": select(defined(area) => area, string::split(_id, "album-")[1]), sectionDate, "videos": videos[]{url, title}, "photos": photos[]{"url": asset->url, alt, caption, date} }`;
 let albumsPromise: Promise<CmsAlbums> | null = null;
 function loadAlbums(): Promise<CmsAlbums> {
   if (!albumsPromise) {
@@ -578,9 +587,14 @@ function loadAlbums(): Promise<CmsAlbums> {
         for (const row of rows || []) {
           const key = row?.area as AlbumArea;
           if (!(key in out)) continue;
+          if (row.sectionDate) out[key].sectionDate = row.sectionDate;
           for (const ph of row.photos || []) {
             if (!ph?.url) continue;
-            out[key].push({ src: optimise(ph.url, 1400), caption: ph.caption || ph.alt || "" });
+            out[key].photos.push({ src: optimise(ph.url, 1400), caption: ph.caption || ph.alt || "", date: ph.date || undefined });
+          }
+          for (const v of row.videos || []) {
+            if (!v?.url) continue;
+            out[key].videos.push({ url: v.url, title: v.title || undefined });
           }
         }
         return out;
@@ -601,6 +615,42 @@ export function useAlbums(): CmsAlbums {
   return albums;
 }
 
+/** Turn any YouTube link (watch, youtu.be, embed, shorts, live) into an embeddable iframe URL. */
+export function youtubeEmbedUrl(input?: string | null): string | null {
+  const s = (input || "").trim();
+  if (!s) return null;
+  const m = s.match(/(?:youtube\.com\/(?:watch\?[^ ]*[?&]v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+  if (m) return `https://www.youtube.com/embed/${m[1]}`;
+  const v = /[?&]v=([A-Za-z0-9_-]{6,})/.exec(s);
+  return v ? `https://www.youtube.com/embed/${v[1]}` : null;
+}
+
+/* ========================= HOME COLLAGE =========================
+   Home page collage photos, grouped by the fixed frame "slot" they appear in.
+   Empty group / offline → the built-in website photos keep showing (no UI change). */
+export type CollageGroup = { slot: string; title?: string; src: string[] };
+const HOME_COLLAGE_QUERY = `*[_type == "homeCollage" && _id == "home-collage"][0]{ visible, groups[visible != false]{ slot, title, "src": photos[].asset->url } }`;
+export function useHomeCollage(): Record<string, string[]> {
+  const [map, setMap] = useState<Record<string, string[]>>({});
+  useEffect(() => {
+    if (!cmsEnabled) return;
+    const ac = new AbortController();
+    sanityFetch<any>(HOME_COLLAGE_QUERY, undefined, ac.signal)
+      .then((raw) => {
+        if (!raw?.groups?.length) return;
+        const out: Record<string, string[]> = {};
+        for (const g of raw.groups) {
+          const photos = (g.src || []).filter(Boolean).map((u: string) => optimise(u, 1000));
+          if (!photos.length) continue;
+          out[g.slot] = photos;
+        }
+        if (Object.keys(out).length) setMap(out);
+      })
+      .catch(() => {});
+    return () => ac.abort();
+  }, []);
+  return map;
+}
 
 /* ========================= SUCCESS STORIES =========================
    Editable review cards. An empty/unpublished Sanity document deliberately

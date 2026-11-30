@@ -4,7 +4,7 @@
    line below. `cat` decides which filter / album it appears in.
 ------------------------------------------------------------------- */
 export type GalleryCat = "shiksha" | "swachhata" | "paryavaran" | "swasthya" | "rally";
-export type GalleryPhoto = { src: string; caption: string; cat: GalleryCat; area?: ("shiksha" | "swachhata" | "paryavaran" | "swasthya")[] };
+export type GalleryPhoto = { src: string; caption: string; cat: GalleryCat; area?: ("shiksha" | "swachhata" | "paryavaran" | "swasthya")[]; date?: string };
 
 export const CAT_LABEL: Record<GalleryCat, { en: string; hi: string }> = {
   shiksha: { en: "Team & Education", hi: "टीम और शिक्षा" },
@@ -84,21 +84,30 @@ export const ALBUMS = {
   swasthya: [] as GalleryPhoto[], // no real awareness-session photos yet — page shows a "coming soon" note
 };
 
-/* Built-in photos + whatever was uploaded to the Sanity albums (CMS photos are only ever added, never replace). */
+/* Built-in photos + whatever was uploaded to the Sanity albums (CMS photos are only ever added, never replace).
+   Each album can also carry a section time-frame label and YouTube videos that embed next to its photos. */
+export type AlbumArea = "shiksha" | "swachhata" | "paryavaran" | "swasthya" | "rally";
+export type AlbumVideo = { url: string; title?: string };
+export type CmsAlbumSection = { photos: { src: string; caption: string; date?: string }[]; videos: AlbumVideo[]; sectionDate?: string };
 export type Albums = typeof ALBUMS;
-export function withCms(cms: Record<"shiksha" | "swachhata" | "paryavaran" | "swasthya" | "rally", { src: string; caption: string }[]>): { gallery: GalleryPhoto[]; albums: Albums } {
+export function withCms(cms: Record<AlbumArea, CmsAlbumSection>): { gallery: GalleryPhoto[]; albums: Albums; videos: Record<AlbumArea, AlbumVideo[]>; sectionDates: Record<AlbumArea, string | undefined> } {
   const seen = new Set(GALLERY.map((p) => p.src));
   const extra: GalleryPhoto[] = [];
   const albums: Albums = { shiksha: [...ALBUMS.shiksha], swachhata: [...ALBUMS.swachhata], paryavaran: [...ALBUMS.paryavaran], swasthya: [...ALBUMS.swasthya] };
+  const videos: Record<AlbumArea, AlbumVideo[]> = { shiksha: [], swachhata: [], paryavaran: [], swasthya: [], rally: [] };
+  const sectionDates: Record<AlbumArea, string | undefined> = { shiksha: undefined, swachhata: undefined, paryavaran: undefined, swasthya: undefined, rally: undefined };
   (Object.keys(cms) as (keyof typeof cms)[]).forEach((k) => {
-    for (const ph of cms[k]) {
+    const section = cms[k];
+    sectionDates[k] = section.sectionDate;
+    for (const ph of section.photos) {
       if (seen.has(ph.src)) continue;
       seen.add(ph.src);
-      const item: GalleryPhoto = { src: ph.src, caption: ph.caption || CAT_LABEL[k].en, cat: k };
+      const item: GalleryPhoto = { src: ph.src, caption: ph.caption || CAT_LABEL[k].en, cat: k, date: ph.date };
       extra.push(item);
       if (k === "rally") albums.swachhata.push(item); // same rule as the built-in albums (rallies sit with Cleanliness)
       else albums[k].push(item);
     }
+    for (const v of section.videos) videos[k].push(v);
   });
-  return { gallery: [...GALLERY, ...extra], albums };
+  return { gallery: [...GALLERY, ...extra], albums, videos, sectionDates };
 }

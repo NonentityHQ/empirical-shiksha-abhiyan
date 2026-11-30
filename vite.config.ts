@@ -15,4 +15,8 @@ export default defineConfig({
       "@": path.resolve(__dirname, "src"),
     },
   },
+  server: {
+    // Allow the Arena preview host (dynamic e2b subdomain) in addition to localhost.
+    allowedHosts: true,
+  },
 });

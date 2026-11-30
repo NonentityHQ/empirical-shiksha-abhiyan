@@ -57,6 +57,11 @@ export const deskStructure: StructureResolver = (S) => {
         )
       ),
 
+      // 2b · Home collage photos (hero + featured gallery + about preview frames)
+      S.listItem().title('Home Collage Photos').icon(ImageIcon).child(
+        S.document().schemaType('homeCollage').documentId('home-collage').title('Home collage photos')
+      ),
+
       // 3 · Videos
       S.listItem().title('Instagram Reels (all pages)').icon(PlayIcon).child(reelsDoc()),
 
