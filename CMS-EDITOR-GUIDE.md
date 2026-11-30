@@ -59,3 +59,21 @@ Open **Our Stars - Levels & Leaderboard**:
 ## Success Stories — edit the cards
 
 Open **Success Stories — Cards** in the left navigation. Edit each person's name, role, optional badge, photo, quote and card highlights; drag cards to reorder. The website keeps its built-in fallback cards if the Sanity document has not been published or has no cards yet.
+
+## Gallery — photos, dates and YouTube videos
+
+The Gallery page's four sections (Education, Cleanliness, Environment, Mental Health) are driven by the **Photo albums** under **Gallery Photos** (or **Initiative Pages → Photos**). Each album is one section:
+
+- **Photos**: drag in as many photos as you like at once. Every photo can carry its own **Date**, which shows on the photo card and in the lightbox.
+- **Section time frame**: a label such as "Oct 2026" or "2024–2026". It shows next to the section heading on the overview and on the section's own page.
+- **YouTube videos**: paste a YouTube link (`youtube.com/watch?v=…` or `youtu.be/…`) per video. The videos embed on the section's page right below the photos, alongside them. Several videos per section are supported.
+
+Photos dropped into an album appear automatically on the Gallery page (under that category) and on that area's own page. Built-in photos are never removed — CMS photos are only added on top.
+
+## Home collage — update photos without touching the UI
+
+Open **Home Collage Photos** in the left navigation. It contains one group per collage frame on the home page (hero circles, featured gallery, about preview). For each group, pick the frame it belongs to and drop in photos — the website shows them in the exact same frame, no layout change.
+
+- A group with no photos keeps the website's built-in photos, so the page never goes blank.
+- For the single-photo frames (featured large image, about preview photos) the first photo in the group is used.
+- For the round photo frames, all photos in the group rotate automatically (crossfade), exactly as before.

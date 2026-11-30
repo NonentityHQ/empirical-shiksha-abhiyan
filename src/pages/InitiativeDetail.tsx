@@ -197,7 +197,7 @@ export default function InitiativeDetail({ id, goBack }: { id: string; goBack: (
   const areaKey = (PAGES[id] ? id : "shiksha") as AlbumArea;
   /* Photos uploaded in Sanity (Photo Albums) for this area are ADDED after the built-in ones; nothing built-in is removed. */
   const items = useMemo(() => {
-    const own = [...(cms[areaKey] || []), ...(areaKey === "swachhata" ? cms.rally : [])];
+    const own = [...(cms[areaKey].photos || []), ...(areaKey === "swachhata" ? cms.rally.photos : [])];
     const extra = own.filter((p, i) => own.findIndex((q) => q.src === p.src) === i && !pg.gallery.some((g) => g.img === p.src))
       .map((p) => ({ t: p.caption || pg.title, img: p.src, tags: [] as string[], pos: undefined as string | undefined }));
     return [...pg.gallery, ...extra].filter((g) => filter === "All" || g.tags.includes(filter));

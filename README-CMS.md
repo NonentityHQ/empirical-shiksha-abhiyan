@@ -34,3 +34,8 @@ Recommended implementation order:
 Copy each `.env.example` to `.env` in its respective folder. Add the root variables to the frontend host's build environment, and add `GOOGLE_TRANSLATE_API_KEY` to the server-function host's runtime environment. Add Studio variables only to the local Studio environment or the Studio host where needed.
 
 **Important:** Sanity page text, images, social links, phone number, impact metrics, volunteer profiles and other editable website content are CMS content, not environment variables. They should live in Sanity documents. The current README notes that most React pages are still hard-coded and are not yet fully connected to Sanity; adding environment variables alone does not make those page contents editable in the CMS.
+
+## Gallery & Home collage (updated)
+
+- **Gallery sections** are driven by the `galleryAlbum` documents (one per area). Each album accepts unlimited photos (each with an optional date), a section time-frame label and YouTube video links that embed next to the photos on the section's page.
+- **Home collage photos** live in the `homeCollage` singleton (`home-collage`). One group per collage frame (hero, featured gallery, about preview); drop in photos to update a frame without any UI/layout change. Empty groups keep the built-in photos.

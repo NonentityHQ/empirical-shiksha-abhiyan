@@ -5,6 +5,7 @@ import { AREAS, AreaIcon, Eyebrow, SectionHead, SunArc, Swoosh, type Page } from
 import { CountUp } from "../ui";
 import ReelsCarousel from "../ReelsCarousel";
 import { MEDIA, YOUTUBE_VIDEOS, YT_CHANNEL, IG_PROFILE, IG_HANDLE } from "../data";
+import { useHomeCollage } from "../cms";
 import { AboutHills, Books, CardWave, CellDoodle, CloudDoodle, Diya, HeartShape, HeroHills, Leaf, LeafBranch, Pin, RayDashes, Skyline, SoftClouds, Sprout } from "../decor";
 
 export function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
@@ -586,6 +587,16 @@ function JourneySection() {
 }
 
 export default function Home({ go }: { go: (p: Page) => void }) {
+  // Collage photos: Sanity → "Home collage photos" document. A slot with no photos
+  // keeps the built-in website photos — layout/UI never changes.
+  const collage = useHomeCollage();
+  const imgs = (slot: string, fallback: string[]): string[] => {
+    const list = collage[slot];
+    return list && list.length ? list : fallback;
+  };
+  const featuredMain = collage["featured-main"]?.[0] || "images/real-kund-2.webp";
+  const aboutTop = collage["about-top"]?.[0] || "images/group-banner.webp";
+  const aboutBottom = collage["about-bottom"]?.[0] || "images/real-kund-2.webp";
   return (
     <>
       {/* HERO — clean light design matching reference */}
@@ -679,24 +690,24 @@ export default function Home({ go }: { go: (p: Page) => void }) {
               {/* big round photo */}
               <div className="absolute aspect-square rounded-full overflow-hidden border-[5px] sm:border-[7px] border-white bg-white shadow-[0_18px_36px_-14px_rgba(31,42,68,.45)]"
                 style={{ left: 0, top: "4%", width: "70%", zIndex: 1 }}>
-                <SwapPhoto images={["images/group-banner.webp", "images/real-group.webp", "images/gallery/photo-01.webp", "images/gallery/photo-02.webp", "images/gallery/photo-05.webp"]} alt="Students learning together" />
+                <SwapPhoto images={imgs("hero-main", ["images/group-banner.webp", "images/real-group.webp", "images/gallery/photo-01.webp", "images/gallery/photo-02.webp", "images/gallery/photo-05.webp"])} alt="Students learning together" />
               </div>
               {/* overlapping circle cluster on the right */}
               <div className="absolute aspect-square rounded-full overflow-hidden border-[5px] sm:border-[7px] border-white bg-white shadow-[0_16px_32px_-14px_rgba(31,42,68,.45)]"
                 style={{ left: "64%", top: 0, width: "16%", zIndex: 4 }}>
-                <SwapPhoto images={["images/init-rally-photo.webp", "images/gallery/photo-41.webp", "images/gallery/photo-42.webp", "images/gallery/photo-44.webp"]} alt="Well-being awareness session" />
+                <SwapPhoto images={imgs("hero-top-small", ["images/init-rally-photo.webp", "images/gallery/photo-41.webp", "images/gallery/photo-42.webp", "images/gallery/photo-44.webp"])} alt="Well-being awareness session" />
               </div>
               <div className="absolute aspect-square rounded-full overflow-hidden border-[5px] sm:border-[7px] border-white bg-white shadow-[0_16px_32px_-14px_rgba(31,42,68,.45)]"
                 style={{ left: "74%", top: "6%", width: "25%", zIndex: 3 }}>
-                <SwapPhoto images={["images/group-banner.webp", "images/real-group.webp", "images/clean-group-2.webp"]} alt="Volunteers of Empirical Shiksha Abhiyan" />
+                <SwapPhoto images={imgs("hero-top-mid", ["images/group-banner.webp", "images/real-group.webp", "images/clean-group-2.webp"])} alt="Volunteers of Empirical Shiksha Abhiyan" />
               </div>
               <div className="absolute aspect-square rounded-full overflow-hidden border-[5px] sm:border-[7px] border-white bg-white shadow-[0_16px_32px_-14px_rgba(31,42,68,.45)]"
                 style={{ left: "62%", top: "34%", width: "24%", zIndex: 5 }}>
-                <SwapPhoto images={["images/real-kund-2.webp", "images/real-kund.webp", "images/gallery/photo-14.webp"]} alt="Cleanliness drive at a kund" />
+                <SwapPhoto images={imgs("hero-lower-mid", ["images/real-kund-2.webp", "images/real-kund.webp", "images/gallery/photo-14.webp"])} alt="Cleanliness drive at a kund" />
               </div>
               <div className="absolute aspect-square rounded-full overflow-hidden border-[5px] sm:border-[7px] border-white bg-white shadow-[0_16px_32px_-14px_rgba(31,42,68,.45)]"
                 style={{ left: "74%", top: "57%", width: "25%", zIndex: 4 }}>
-                <SwapPhoto images={["images/real-plant.webp", "images/gallery/photo-06.webp", "images/gallery/photo-45.webp"]} alt="Planting saplings in Khandwa" />
+                <SwapPhoto images={imgs("hero-bottom", ["images/real-plant.webp", "images/gallery/photo-06.webp", "images/gallery/photo-45.webp"])} alt="Planting saplings in Khandwa" />
               </div>
             </div>
           </div>
@@ -796,15 +807,15 @@ export default function Home({ go }: { go: (p: Page) => void }) {
               </div>
               {/* big round photo */}
               <div className="absolute left-0 bottom-0 w-[68%] aspect-square rounded-full bg-white p-[7px] shadow-xl ring-1 ring-orange-200/80 z-0">
-                <SwapPhoto images={["images/real-plant.webp", "images/gallery/photo-06.webp", "images/gallery/photo-45.webp"]} alt="Volunteers planting saplings in Khandwa" className="rounded-full" />
+                <SwapPhoto images={imgs("about-main", ["images/real-plant.webp", "images/gallery/photo-06.webp", "images/gallery/photo-45.webp"])} alt="Volunteers planting saplings in Khandwa" className="rounded-full" />
               </div>
               {/* top-right photo, overlapping the circle */}
               <div className="float-a absolute right-0 top-0 w-[46%] aspect-[4/3] rotate-[4deg] rounded-[18px] overflow-hidden ring-[6px] ring-white shadow-xl z-10">
-                <img src="images/group-banner.webp" alt="Eklavya Batch class" className="w-full h-full object-cover" />
+                <img src={aboutTop} alt="Eklavya Batch class" className="w-full h-full object-cover" />
               </div>
               {/* bottom-right photo, overlapping the circle */}
               <div className="float-b absolute right-0 bottom-[2%] w-[43%] aspect-[4/3] -rotate-[3deg] rounded-[18px] overflow-hidden ring-[6px] ring-white shadow-xl z-20">
-                <img src="images/real-kund-2.webp" alt="Cleanliness drive at Rameshwar Kund" className="w-full h-full object-cover" />
+                <img src={aboutBottom} alt="Cleanliness drive at Rameshwar Kund" className="w-full h-full object-cover" />
               </div>
             </div>
           </div>
@@ -878,7 +889,7 @@ export default function Home({ go }: { go: (p: Page) => void }) {
               className="group relative w-full aspect-[4/3] sm:aspect-[5/3.5] lg:aspect-[4/3] min-h-[280px] sm:min-h-[360px] lg:min-h-[480px] rounded-[20px] md:rounded-[28px] overflow-hidden shadow-lg ring-1 ring-black/5"
             >
               <img
-                src="images/real-kund-2.webp"
+                src={featuredMain}
                 alt="Cleaning drive at Rameshwar Kund"
                 className="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-[1.03]"
               />
@@ -898,7 +909,7 @@ export default function Home({ go }: { go: (p: Page) => void }) {
               {[
                 {
                   img: "images/group-banner.webp",
-                  images: ["images/group-banner.webp", "images/real-group.webp", "images/gallery/photo-01.webp", "images/gallery/photo-02.webp", "images/gallery/photo-05.webp"],
+                  images: imgs("featured-education", ["images/group-banner.webp", "images/real-group.webp", "images/gallery/photo-01.webp", "images/gallery/photo-02.webp", "images/gallery/photo-05.webp"]),
                   label: "Education",
                   color: "#3A7D44",
                   bg: "#E4EED8",
@@ -910,7 +921,7 @@ export default function Home({ go }: { go: (p: Page) => void }) {
                 },
                 {
                   img: "images/real-plant.webp",
-                  images: ["images/real-plant.webp", "images/gallery/photo-04.webp", "images/gallery/photo-06.webp", "images/gallery/photo-14.webp"],
+                  images: imgs("featured-environment", ["images/real-plant.webp", "images/gallery/photo-04.webp", "images/gallery/photo-06.webp", "images/gallery/photo-14.webp"]),
                   label: "Environment",
                   color: "#3A7D44",
                   bg: "#E4EED8",
@@ -922,7 +933,7 @@ export default function Home({ go }: { go: (p: Page) => void }) {
                 },
                 {
                   img: "images/init-rally-photo.webp",
-                  images: ["images/init-rally-photo.webp", "images/gallery/photo-41.webp", "images/gallery/photo-42.webp", "images/gallery/photo-44.webp", "images/gallery/photo-46.webp"],
+                  images: imgs("featured-awareness", ["images/init-rally-photo.webp", "images/gallery/photo-41.webp", "images/gallery/photo-42.webp", "images/gallery/photo-44.webp", "images/gallery/photo-46.webp"]),
                   label: "Awareness",
                   color: "#2B459E",
                   bg: "#FBF3E4",
@@ -934,7 +945,7 @@ export default function Home({ go }: { go: (p: Page) => void }) {
                 },
                 {
                   img: "images/real-kund-2.webp",
-                  images: ["images/real-kund-2.webp", "images/real-kund.webp", "images/gallery/photo-17.webp", "images/gallery/photo-28.webp", "images/gallery/photo-30.webp"],
+                  images: imgs("featured-clog-run", ["images/real-kund-2.webp", "images/real-kund.webp", "images/gallery/photo-17.webp", "images/gallery/photo-28.webp", "images/gallery/photo-30.webp"]),
                   label: "Clog Run",
                   color: "#2B459E",
                   bg: "#FBF3E4",

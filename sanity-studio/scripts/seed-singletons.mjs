@@ -32,6 +32,22 @@ for (const area of ['shiksha', 'swachhata', 'paryavaran', 'swasthya', 'rally']) 
   await client.createIfNotExists({_id: `album-${area}`, _type: 'galleryAlbum', area, photos: []})
 }
 
+// Home page collage: one empty group per collage frame so the editor sees every
+// slot ready to drop photos into. Empty photos = website keeps its built-in photos.
+const COLLAGE_SLOTS = [
+  'hero-main', 'hero-top-small', 'hero-top-mid', 'hero-lower-mid', 'hero-bottom',
+  'featured-main', 'featured-education', 'featured-environment', 'featured-awareness', 'featured-clog-run',
+  'about-main', 'about-top', 'about-bottom',
+]
+
+await client.createIfNotExists({
+  _id: 'home-collage',
+  _type: 'homeCollage',
+  title: 'Home collage photos',
+  visible: true,
+  groups: COLLAGE_SLOTS.map((slot, i) => ({_key: `grp-${i}`, _type: 'collageGroup', slot, photos: []})),
+})
+
 await client.createIfNotExists({
   _id: 'site-settings',
   _type: 'siteSettings',

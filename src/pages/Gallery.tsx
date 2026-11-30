@@ -5,7 +5,14 @@ import { PageHero } from "../shared";
 import { LeafBranch } from "../decor";
 import ReelsCarousel from "../ReelsCarousel";
 import { CAT_LABEL, withCms, type GalleryCat, type GalleryPhoto } from "../galleryData";
-import { useAlbums } from "../cms";
+import { useAlbums, youtubeEmbedUrl } from "../cms";
+
+/** Format a Sanity date (ISO string) for display; falls back to the raw value. */
+function fmtDate(d?: string): string {
+  if (!d) return "";
+  const date = new Date(d);
+  return Number.isNaN(date.getTime()) ? d : date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+}
 
 type AreaKey = "shiksha" | "swachhata" | "paryavaran" | "swasthya";
 
@@ -134,6 +141,27 @@ function Tape({ pos }: { pos: "tl" | "tr" }) {
   );
 }
 
+/* ---- YouTube video embed for a gallery section (photos ke saath chalta hai) ---- */
+function YouTubeEmbed({ url, title }: { url: string; title?: string }) {
+  const embed = youtubeEmbedUrl(url);
+  if (!embed) return null;
+  return (
+    <figure>
+      <div className="relative aspect-video overflow-hidden rounded-2xl bg-black shadow-md ring-1 ring-black/5">
+        <iframe
+          src={embed}
+          title={title || "YouTube video"}
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          className="absolute inset-0 h-full w-full border-0"
+        />
+      </div>
+      {title && <figcaption className="mt-2 text-sm font-semibold text-slate-600">{title}</figcaption>}
+    </figure>
+  );
+}
+
 const SECTIONS: {
   key: AreaKey;
   num: string;
@@ -231,7 +259,11 @@ function Lightbox({ photos, index, onClose, onMove }: { photos: GalleryPhoto[]; 
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/85 p-4" role="dialog" aria-modal="true" aria-label={p.caption} onClick={onClose}>
       <figure className="relative max-h-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
         <img src={p.src} alt={p.caption} className="max-h-[80vh] w-auto max-w-full rounded-xl object-contain shadow-2xl" />
-        <figcaption className="mt-3 text-center text-sm font-semibold text-white">{p.caption} <span className="text-white/60">· {index + 1} / {photos.length}</span></figcaption>
+        <figcaption className="mt-3 text-center text-sm font-semibold text-white">
+          {p.caption}
+          {p.date && <span className="mt-0.5 block text-[11px] font-medium text-white/60">{fmtDate(p.date)}</span>}
+          <span className="mt-0.5 block text-white/60">{index + 1} / {photos.length}</span>
+        </figcaption>
       </figure>
       <button type="button" onClick={onClose} className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/90 text-xl font-bold text-ink shadow-lg hover:bg-white" aria-label="Close">×</button>
       <button type="button" onClick={(e) => { e.stopPropagation(); onMove(-1); }} className={`${btn} left-3`} aria-label="Previous photo">‹</button>
@@ -250,7 +282,10 @@ function PhotoGrid({ photos }: { photos: GalleryPhoto[] }) {
         {photos.map((p, i) => (
           <button key={p.src} type="button" onClick={() => setOpen(i)} className="group relative block w-full overflow-hidden rounded-2xl shadow-md ring-1 ring-black/5 break-inside-avoid focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#EE9B13]">
             <img src={p.src} alt={p.caption} loading="lazy" decoding="async" className="block h-auto w-full transition duration-500 group-hover:scale-105" />
-            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent p-3 pt-8 text-left text-[13px] font-semibold leading-snug text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">{p.caption}</span>
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent p-3 pt-8 text-left text-[13px] font-semibold leading-snug text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
+              {p.caption}
+              {p.date && <span className="mt-0.5 block text-[11px] font-medium text-white/70">{fmtDate(p.date)}</span>}
+            </span>
           </button>
         ))}
       </div>
@@ -291,7 +326,7 @@ function getAreaFromHash(): AreaKey | null {
 export default function Gallery() {
   const [area, setArea] = useState<AreaKey | null>(getAreaFromHash);
   const cms = useAlbums();
-  const { gallery: GALLERY, albums: ALBUMS } = useMemo(() => withCms(cms), [cms]);
+  const { gallery: GALLERY, albums: ALBUMS, videos: VIDEOS, sectionDates: SECTION_DATES } = useMemo(() => withCms(cms), [cms]);
   const COUNT = (k: AreaKey) => ALBUMS[k].length;
 
   useEffect(() => {
@@ -336,18 +371,34 @@ export default function Gallery() {
             <div>
               <h2 className="font-display font-extrabold text-2xl text-ink"><Bi en={sec.titleEn} hi={sec.titleHi} /></h2>
               <p className="text-sm text-slate-500">{COUNT(area) ? `${COUNT(area)} photos from our work` : "Photos coming soon"}</p>
+              {SECTION_DATES[area] && (
+                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-[12px] font-semibold text-slate-600 ring-1 ring-black/5">
+                  <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+                    <rect x="3" y="5" width="18" height="16" rx="2.5" /><path d="M3 9h18M8 3v4M16 3v4" />
+                  </svg>
+                  {SECTION_DATES[area]}
+                </span>
+              )}
             </div>
           </div>
-          {COUNT(area) ? <PhotoGrid photos={ALBUMS[area]} /> : (
-            <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-white/70 p-8 text-center text-slate-600">
-              <Bi en="We are collecting photos from our awareness sessions. They will appear here soon." hi="हम जागरूकता सत्रों की तस्वीरें इकट्ठा कर रहे हैं। वे जल्द ही यहाँ दिखेंगी।" />
+        {COUNT(area) ? <PhotoGrid photos={ALBUMS[area]} /> : (
+          <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-white/70 p-8 text-center text-slate-600">
+            <Bi en="We are collecting photos from our awareness sessions. They will appear here soon." hi="हम जागरूकता सत्रों की तस्वीरें इकट्ठा कर रहे हैं। वे जल्द ही यहाँ दिखेंगी।" />
+          </div>
+        )}
+        {VIDEOS[area]?.length > 0 && (
+          <div className="mt-10">
+            <h3 className="mb-4 font-display font-extrabold text-lg text-ink"><Bi en="Videos from this section" hi="इस section के वीडियो" /></h3>
+            <div className="grid gap-5 md:grid-cols-2">
+              {VIDEOS[area].map((v, i) => <YouTubeEmbed key={`${v.url}-${i}`} url={v.url} title={v.title} />)}
             </div>
-          )}
-        </section>
-        <ReelsCarousel page={area} />
-      </>
-    );
-  }
+          </div>
+        )}
+      </section>
+      <ReelsCarousel page={area} />
+    </>
+  );
+}
 
   /* ---- Main gallery overview ---- */
   return (
@@ -419,6 +470,14 @@ export default function Gallery() {
                     <span className="w-2 h-2 rounded-full" style={{ background: s.color }} />
                     {COUNT(s.key) ? `${COUNT(s.key)} photos` : "Photos coming soon"}
                   </div>
+                  {SECTION_DATES[s.key] && (
+                    <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-[12px] sm:text-[13px] font-semibold text-slate-600 ring-1 ring-black/5">
+                      <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke={s.color} strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+                        <rect x="3" y="5" width="18" height="16" rx="2.5" /><path d="M3 9h18M8 3v4M16 3v4" />
+                      </svg>
+                      {SECTION_DATES[s.key]}
+                    </div>
+                  )}
                   <div className="mt-6 sm:mt-8 flex items-center gap-3">
                     <button
                       onClick={() => openArea(s.key)}
